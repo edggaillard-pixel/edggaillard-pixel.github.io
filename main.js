@@ -1029,8 +1029,8 @@ function lancerDiaporama(diaporama) {
     if (e.key == "ArrowRight") aller(index + 1);
     if (e.key == "ArrowLeft") aller(index - 1);
   });
-  diaporama.addEventListener("mouseenter", () => { pause = true; });
-  diaporama.addEventListener("mouseleave", () => { pause = false; });
+  diaporama.addEventListener("pointerenter", (e) => { if (e.pointerType == "mouse") pause = true; });
+  diaporama.addEventListener("pointerleave", () => { pause = false; });
   diaporama.addEventListener("touchstart", (e) => { departX = e.touches[0].clientX; }, { passive: true });
   diaporama.addEventListener("touchend", (e) => {
     if (departX === null) return;
