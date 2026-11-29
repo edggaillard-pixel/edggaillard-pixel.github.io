@@ -213,6 +213,7 @@ function lancerSousPage() {
 
   document.querySelectorAll(".video[data-youtube]").forEach(lancerVideo);
   document.querySelectorAll(".diaporama").forEach(lancerDiaporama);
+  lancerVisionneuse();
 
   document.querySelectorAll("[data-copier]").forEach((bouton) => {
     bouton.addEventListener("click", () => {
@@ -1050,6 +1051,78 @@ function lancerDiaporama(diaporama) {
 
   aller(0);
   requestAnimationFrame(tic);
+}
+
+function lancerVisionneuse() {
+  const liens = Array.from(document.querySelectorAll(".galerie a"));
+  if (!liens.length) return;
+
+  const fond = document.createElement("div");
+  fond.className = "visionneuse";
+  fond.setAttribute("role", "dialog");
+  fond.setAttribute("aria-modal", "true");
+  fond.innerHTML =
+    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<div class="commandes">' +
+      '<button type="button" class="mini-fleche precedente" aria-label="' + (anglais ? "Previous image" : "Image précédente") + '">‹</button>' +
+      '<span class="compteur"></span>' +
+      '<button type="button" class="mini-fleche suivante" aria-label="' + (anglais ? "Next image" : "Image suivante") + '">›</button>' +
+      '<button type="button" class="mini-fleche fermer" aria-label="' + (anglais ? "Close" : "Fermer") + '">×</button>' +
+    '</div>';
+  document.body.appendChild(fond);
+
+  const image = fond.querySelector("img");
+  const legende = fond.querySelector("figcaption");
+  const compteur = fond.querySelector(".compteur");
+  let groupe = [];
+  let index = 0;
+  let dernierFocus = null;
+
+  function montrer(i) {
+    index = (i + groupe.length) % groupe.length;
+    const lien = groupe[index];
+    const vignette = lien.querySelector("img");
+    const texte = lien.closest("figure").querySelector("figcaption");
+    image.src = lien.getAttribute("href");
+    image.alt = vignette ? vignette.alt : "";
+    legende.textContent = texte ? texte.textContent : "";
+    compteur.textContent = groupe.length > 1 ? (index + 1) + " / " + groupe.length : "";
+    fond.classList.toggle("seule", groupe.length < 2);
+  }
+
+  function ouvrir(lien) {
+    groupe = Array.from(lien.closest(".galerie").querySelectorAll("a"));
+    dernierFocus = document.activeElement;
+    montrer(groupe.indexOf(lien));
+    fond.classList.add("ouverte");
+    document.body.classList.add("sans-defilement");
+    fond.querySelector(".fermer").focus();
+  }
+
+  function fermer() {
+    fond.classList.remove("ouverte");
+    document.body.classList.remove("sans-defilement");
+    if (dernierFocus) dernierFocus.focus();
+  }
+
+  liens.forEach((lien) => {
+    lien.addEventListener("click", (e) => {
+      e.preventDefault();
+      ouvrir(lien);
+    });
+  });
+
+  fond.querySelector(".precedente").addEventListener("click", () => montrer(index - 1));
+  fond.querySelector(".suivante").addEventListener("click", () => montrer(index + 1));
+  fond.querySelector(".fermer").addEventListener("click", fermer);
+  fond.addEventListener("click", (e) => { if (e.target == fond) fermer(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (!fond.classList.contains("ouverte")) return;
+    if (e.key == "Escape") { e.stopPropagation(); fermer(); }
+    if (e.key == "ArrowRight") montrer(index + 1);
+    if (e.key == "ArrowLeft") montrer(index - 1);
+  }, true);
 }
 
 // GROGNON

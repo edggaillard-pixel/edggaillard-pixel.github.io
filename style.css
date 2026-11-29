@@ -728,4 +728,28 @@ html { scroll-behavior: smooth; }
 .titre-photos { font-family: var(--mono); font-size: 14px; color: var(--blanc); margin: 0 0 10px; }
 .photos-sport { align-items: start; }
 
+.galerie a { cursor: zoom-in; }
+.visionneuse {
+  position: fixed; inset: 0; z-index: 50;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(4px);
+}
+.visionneuse.ouverte { display: flex; }
+.visionneuse figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; }
+.visionneuse img {
+  max-width: min(94vw, 1200px); max-height: 78vh;
+  border: 1px solid var(--bordure-forte); border-radius: 12px;
+  box-shadow: 0 0 40px rgba(25, 255, 140, 0.15);
+  animation: apparition 0.25s ease;
+}
+.visionneuse figcaption { font-family: var(--mono); font-size: 13px; color: var(--texte); text-align: center; }
+.visionneuse .commandes { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--gris); }
+.visionneuse .mini-fleche { width: 42px; height: 38px; font-size: 18px; }
+.visionneuse.seule .precedente, .visionneuse.seule .suivante { display: none; }
+body.sans-defilement { overflow: hidden; }
+@keyframes apparition { from { opacity: 0; transform: scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .visionneuse img { animation: none; } }
+
 /* GROGNON */
