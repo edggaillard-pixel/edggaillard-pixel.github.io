@@ -7,6 +7,8 @@
 <meta name="description" content="Portfolio d'Edgar Gaillard, étudiant en BUT Informatique à l'IUT d'Annecy : projets en cybersécurité, développement web et Unity. En recherche de stage.">
 <meta name="author" content="Edgar Gaillard">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/">
+<link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/">
+<link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Edgar Gaillard - Portfolio développeur">
 <meta property="og:description" content="Étudiant en BUT Informatique à Annecy : cybersécurité, web et Unity. En recherche de stage.">
@@ -59,7 +61,20 @@
 <canvas id="scene"></canvas>
 
 <div class="barre">
-  <div class="logo">&gt; edgar.gaillard<span>_</span></div>
+  <div class="identite">
+    <div class="logo">&gt; edgar.gaillard<span>_</span></div>
+    <div class="interrupteurs">
+      <div class="inter">
+        <span class="nom">langue</span>
+        <button class="rail" type="button" role="switch" aria-checked="false" data-lien="en/index.html" aria-label="English version"><span>FR</span><span>EN</span></button>
+      </div>
+      <div class="inter">
+        <span class="nom">CV</span>
+        <button class="rail" type="button" role="switch" aria-checked="false" data-cv-fr="cv/CV_GAILLARD_Edgar_FR.pdf" data-cv-en="cv/CV_GAILLARD_Edgar_EN.pdf" aria-label="CV en français ou en anglais"><span>FR</span><span>EN</span></button>
+        <a class="telecharger" href="cv/CV_GAILLARD_Edgar_FR.pdf" download title="Télécharger le CV">↓</a>
+      </div>
+    </div>
+  </div>
   <div id="heure"></div>
 </div>
 
@@ -79,6 +94,8 @@
       <li><a href="pages/cyber.html">Cybersécurité</a></li>
       <li><a href="pages/jeux.html">Jeux vidéo</a></li>
       <li><a href="pages/eva.html">EVA 1v1</a></li>
+      <li><a href="cv/CV_GAILLARD_Edgar_FR.pdf">CV d'Edgar Gaillard (PDF, français)</a></li>
+      <li><a href="cv/CV_GAILLARD_Edgar_EN.pdf">Edgar Gaillard resume (PDF, English)</a></li>
       <li><a href="https://edggaillard-pixel.github.io/calquela/">CalqueLa, essayage de tatouages en 3D</a></li>
     </ul>
   </nav>

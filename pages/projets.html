@@ -6,6 +6,8 @@
 <title>Mes projets - Edgar Gaillard</title>
 <meta name="description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver et SportLegacy.">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/pages/projets.html">
+<link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/projets.html">
+<link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/projets.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mes projets - Edgar Gaillard">
 <meta property="og:description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver et SportLegacy.">
@@ -22,7 +24,10 @@
 
 <div class="barre">
   <a class="logo vers-menu" href="../index.html">&gt; edgar.gaillard<span>_</span></a>
-  <a class="retour vers-menu" href="../index.html">← menu</a>
+  <div class="boutons-barre">
+    <button class="rail petit" type="button" role="switch" aria-checked="false" data-lien="../en/pages/projets.html" aria-label="English version"><span>FR</span><span>EN</span></button>
+    <a class="retour vers-menu" href="../index.html">← menu</a>
+  </div>
 </div>
 
 <main class="page">
@@ -42,6 +47,32 @@
         <p>Une application web pour stocker et partager des notes et des fichiers entre utilisateurs, en lecture ou en écriture.
         Les fonctionnalités restent simples : tout l'intérêt est dans la sécurité. J'ai repris l'<strong>OWASP Top 10</strong>
         point par point pour que chaque risque soit traité dans le code et vérifié par un test automatisé.</p>
+        <div class="galerie trois">
+          <figure>
+            <a href="../images/secure-notes/notes-et-partage.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/notes-et-partage.webp" alt="Éditeur de notes de Secure Notes avec le partage en lecture à un autre utilisateur" loading="lazy"></a>
+            <figcaption>Notes et partage nominatif, en lecture ou en écriture</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/secure-notes/base-chiffree.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/base-chiffree.webp" alt="Contenu de la table notes en base de données, illisible car chiffré en AES-256-GCM" loading="lazy"></a>
+            <figcaption>En base, titres et contenus sont chiffrés en AES-256-GCM</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/secure-notes/force-brute-bloquee.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/force-brute-bloquee.webp" alt="Écran de connexion affichant Trop de requêtes après plusieurs tentatives" loading="lazy"></a>
+            <figcaption>Force brute : les tentatives répétées sont bloquées</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/secure-notes/mot-de-passe-faible.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/mot-de-passe-faible.webp" alt="Inscription refusée car le mot de passe est trop courant" loading="lazy"></a>
+            <figcaption>Mot de passe trop courant refusé à l'inscription</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/secure-notes/upload-refuse.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/upload-refuse.webp" alt="Envoi d'un fichier refusé : type de fichier non autorisé" loading="lazy"></a>
+            <figcaption>Fichier HTML déguisé en .txt : refusé à l'upload</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/secure-notes/connexion.webp" target="_blank" rel="noopener"><img src="../images/secure-notes/connexion.webp" alt="Écran de connexion de Secure Notes" loading="lazy"></a>
+            <figcaption>L'écran de connexion</figcaption>
+          </figure>
+        </div>
         <div class="mini-chiffres">
           <div><b>64</b><span>tests de sécurité</span></div>
           <div><b>24</b><span>menaces analysées (STRIDE)</span></div>
@@ -68,7 +99,16 @@
         <div class="type">Projet personnel · audit de sécurité</div>
         <h3>websec-scanner</h3>
         <p class="meta">Python · httpx · Typer · Jinja2 · GitHub Actions</p>
-        <img class="apercu" src="../images/websec-rapport.jpg" alt="Rapport HTML généré par websec-scanner" loading="lazy">
+        <div class="galerie">
+          <figure>
+            <a href="../images/websec/websec-terminal.jpg" target="_blank" rel="noopener"><img src="../images/websec/websec-terminal.jpg" alt="Résultat de websec-scanner dans le terminal, avec les problèmes classés par gravité" loading="lazy"></a>
+            <figcaption>Le scan dans le terminal, sur un serveur de démo local</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/websec/websec-rapport-fr.jpg" target="_blank" rel="noopener"><img src="../images/websec/websec-rapport-fr.jpg" alt="Rapport HTML en français généré par websec-scanner" loading="lazy"></a>
+            <figcaption>Le rapport HTML en français, avec recommandations</figcaption>
+          </figure>
+        </div>
         <p>Un scanner de sécurité web non destructif : on lui donne l'adresse d'un site, il vérifie sa configuration et produit
         un rapport JSON ou HTML, en français ou en anglais. Il ne fait que lire, il n'attaque rien.</p>
         <ul class="liste">
@@ -90,6 +130,16 @@
         <p class="meta">Python · CustomTkinter · watchdog · PyInstaller</p>
         <p>Un logiciel qui range automatiquement le dossier Téléchargements. Dès qu'un téléchargement est terminé, il propose
         un nom propre et une destination, et rien n'est déplacé sans validation.</p>
+        <div class="galerie">
+          <figure>
+            <a href="../images/ordo/ordo-validation.jpg" target="_blank" rel="noopener"><img src="../images/ordo/ordo-validation.jpg" alt="Écran À valider d'Ordo avec les fichiers renommés et leur destination" loading="lazy"></a>
+            <figcaption>Chaque fichier arrive avec un nom propre et une destination</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/ordo/ordo-reglages.jpg" target="_blank" rel="noopener"><img src="../images/ordo/ordo-reglages.jpg" alt="Écran Réglages d'Ordo" loading="lazy"></a>
+            <figcaption>Réglages : dossier surveillé, mode manuel ou automatique</figcaption>
+          </figure>
+        </div>
         <ul class="liste">
           <li>renommage normalisé : <code>Rapport d'Été FINAL (1).PDF</code> devient <code>2026-10-22_rapport_d_ete_final.pdf</code></li>
           <li>tri par catégorie et règles personnalisées sur le nom</li>
@@ -110,6 +160,16 @@
       <p class="meta">Unity 6 · C# · écran partagé · génération procédurale</p>
       <p>Un FPS de géants dans l'univers de Neon Genesis Evangelion, en duel local ou en mission solo contre les Anges.
       Tokyo-3 est générée par programme et entièrement destructible.</p>
+      <div class="galerie">
+          <figure>
+            <a href="../images/eva/eva-ramiel.jpg" target="_blank" rel="noopener"><img src="../images/eva/eva-ramiel.jpg" alt="EVA face au rayon de l'Ange Ramiel au-dessus de Tokyo-3" loading="lazy"></a>
+            <figcaption>Le rayon de Ramiel au-dessus de Tokyo-3</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/eva/eva-ecran-partage.jpg" target="_blank" rel="noopener"><img src="../images/eva/eva-ecran-partage.jpg" alt="Duel en écran partagé entre deux EVA" loading="lazy"></a>
+            <figcaption>Le duel en écran partagé</figcaption>
+          </figure>
+        </div>
       <div class="liens">
         <a class="bouton plein" href="eva.html">Voir la page du projet →</a>
         <a class="bouton" href="https://www.youtube.com/watch?v=H2N-Jnc_hJA" target="_blank" rel="noopener">Vidéo YouTube ↗</a>
@@ -165,6 +225,16 @@
         <p class="meta">JavaScript · multijoueur · GitHub Pages</p>
         <p>Jeu multijoueur jouable dans le navigateur. Chaque joueur doit garder sa souris dans un cercle qui rétrécit toutes
         les 10 secondes, en esquivant des lasers puis des bombes. Les parties se jouent dans des salons de 5 joueurs maximum.</p>
+        <div class="galerie">
+          <figure>
+            <a href="../images/mousseover/mousseover-accueil.jpg" target="_blank" rel="noopener"><img src="../images/mousseover/mousseover-accueil.jpg" alt="Écran d'accueil de MousseOver avec création et accès aux salons" loading="lazy"></a>
+            <figcaption>Créer un salon ou en rejoindre un avec un code</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/mousseover/mousseover-partie.jpg" target="_blank" rel="noopener"><img src="../images/mousseover/mousseover-partie.jpg" alt="Partie de MousseOver : le cercle et un laser qui le traverse" loading="lazy"></a>
+            <figcaption>En partie : rester dans le cercle et éviter le laser</figcaption>
+          </figure>
+        </div>
         <ul class="liste">
           <li>logique de jeu et collisions en JavaScript</li>
           <li>système de salons à créer ou rejoindre</li>

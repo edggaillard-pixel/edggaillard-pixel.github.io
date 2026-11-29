@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVA 1v1 - Edgar Gaillard</title>
+<meta name="description" content="EVA 1v1, a giant-robot shooter inspired by Neon Genesis Evangelion, developed by Edgar Gaillard with Unity 6: technical sheet and video.">
+<link rel="canonical" href="https://edggaillard-pixel.github.io/en/pages/eva.html">
+<link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/eva.html">
+<link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/eva.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EVA 1v1 - Edgar Gaillard">
+<meta property="og:description" content="EVA 1v1, a giant-robot shooter inspired by Neon Genesis Evangelion, developed by Edgar Gaillard with Unity 6: technical sheet and video.">
+<meta property="og:url" content="https://edggaillard-pixel.github.io/en/pages/eva.html">
+<meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="sous-page" data-rubrique="jeux">
+
+<canvas id="matrix"></canvas>
+<div id="ombre"></div>
+
+<div class="barre">
+  <a class="logo vers-menu" href="../index.html">&gt; edgar.gaillard<span>_</span></a>
+  <div class="boutons-barre">
+    <button class="rail petit" type="button" role="switch" aria-checked="true" data-lien="../../pages/eva.html" aria-label="Version française"><span>FR</span><span>EN</span></button>
+    <a class="retour vers-menu" href="../index.html">← menu</a>
+  </div>
+</div>
+
+<main class="page">
+  <header class="tete">
+    <div class="chemin">~/edgar/games/<b>eva-1v1</b></div>
+    <h1>EVA <em>1v1</em></h1>
+    <p class="intro">A giant-robot shooter inspired by Neon Genesis Evangelion, built on my own with Unity over 10 months, from the first prototype to a final Windows application.</p>
+  </header>
+
+  <section class="section">
+    <div class="video" data-youtube="H2N-Jnc_hJA" data-fichier="../../EVA_1v1_Presentation.mp4" data-titre="EVA 1v1 presentation video"></div>
+    <div class="liens"> <a class="bouton plein" href="https://www.youtube.com/watch?v=H2N-Jnc_hJA" target="_blank" rel="noopener">Watch the video on YouTube ↗</a> </div>
+  </section>
+
+  <section class="section">
+    <div class="chiffres">
+      <div class="chiffre"><b>10 months</b><span>of development, from prototype to final version</span></div>
+      <div class="chiffre"><b>~80</b><span>C# scripts organized into 5 modules</span></div>
+      <div class="chiffre"><b>23,126</b><span>objects generated in Tokyo-3, merged into 590 sectors</span></div>
+      <div class="chiffre"><b>540 km/h</b><span>top running speed of a 40 m EVA</span></div>
+      <div class="chiffre"><b>28 → 40</b><span>frames per second on a laptop after optimization</span></div>
+      <div class="chiffre"><b>140 MB</b><span>for the final Windows application, Eva.exe</span></div>
+    </div>
+  </section>
+
+  <nav class="sommaire" aria-label="Page contents">
+    <a href="#jeu">The game</a><a href="#architecture">Architecture</a><a href="#geant">Moving like a giant</a><a href="#combat">Combat</a><a href="#monde">Tokyo-3</a><a href="#anges">The Angels</a><a href="#interface">Interface and sound</a><a href="#rendu">Rendering and optimization</a><a href="#outils">Tools and delivery</a>
+  </nav>
+
+  <section class="section" id="captures">
+    <h2>Screenshots</h2>
+        <div class="galerie">
+          <figure>
+            <a href="../../images/eva/eva-ramiel.jpg" target="_blank" rel="noopener"><img src="../../images/eva/eva-ramiel.jpg" alt="EVA facing the beam of the Angel Ramiel above Tokyo-3" loading="lazy"></a>
+            <figcaption>Ramiel's beam above Tokyo-3</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/eva/eva-ecran-partage.jpg" target="_blank" rel="noopener"><img src="../../images/eva/eva-ecran-partage.jpg" alt="Split-screen duel between two EVAs" loading="lazy"></a>
+            <figcaption>The split-screen duel</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/eva/eva-combat-ange.jpg" target="_blank" rel="noopener"><img src="../../images/eva/eva-combat-ange.jpg" alt="An EVA jumps toward the Angel Ramiel at sunset" loading="lazy"></a>
+            <figcaption>Solo mission against an Angel</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/eva/eva-victoire.jpg" target="_blank" rel="noopener"><img src="../../images/eva/eva-victoire.jpg" alt="Duel victory screen with both pilots' statistics" loading="lazy"></a>
+            <figcaption>The end-of-duel screen</figcaption>
+          </figure>
+        </div>
+  </section>
+
+  <section class="section" id="jeu">
+    <h2>The game</h2>
+    <p>The player pilots a 40-meter EVA in the city of Tokyo-3. The project started as a first prototype, then was <strong>completely rebuilt</strong> into its current version, all the way to a Windows application launched from the desktop.</p>
+    <div class="grille-2">
+      <div class="carte">
+        <h3>Split-screen duel</h3>
+        <p>Two players on the same screen, with keyboard and gamepad or two gamepads. The first to 3 eliminations wins.</p>
+      </div>
+      <div class="carte">
+        <h3>Solo missions</h3>
+        <p>Fights against three Angels from the series, Ramiel, Sahaquiel and Leliel, each with its own behavior.</p>
+      </div>
+    </div>
+    <div class="tableau "><table><thead><tr><th>Pilot</th><th>Specialty</th><th>Ultimate</th></tr></thead><tbody><tr><td><strong>Shinji</strong> · EVA-01</td><td>All-rounder</td><td>Berserk mode: the EVA goes into a rage and leaps at the opponent</td></tr><tr><td><strong>Asuka</strong> · EVA-02</td><td>Stronger, faster and longer knife</td><td>Lance of Longinus: once thrown, it goes through buildings and AT fields</td></tr><tr><td><strong>Rei</strong> · EVA-00</td><td>Positron rifle: 5 very powerful shots, sniper zoom</td><td>Operation Yashima: kneeling, the city goes dark, a giant shot through everything</td></tr></tbody></table></div>
+  </section>
+
+  <section class="section" id="architecture">
+    <h2>Architecture</h2>
+    <p>Almost the whole game lives in the code: the city, effects, sounds and interface are <strong>built by scripts at launch</strong>, rather than placed by hand in the editor. The only external files are the 3D models, Mixamo animations and music.</p>
+    <div class="tableau "><table><thead><tr><th>Area</th><th>Technology</th></tr></thead><tbody><tr><td>Engine</td><td>Unity 6.3 LTS</td></tr><tr><td>Language</td><td>C#</td></tr><tr><td>Rendering</td><td>URP with Forward+, post-processing (bloom, ACES tonemapping, motion blur)</td></tr><tr><td>Input</td><td>New Input System: keyboard, mouse and Xbox gamepad</td></tr><tr><td>Shaders</td><td>3 hand-written HLSL shaders</td></tr></tbody></table></div>
+    <div class="tableau "><table><thead><tr><th>Module</th><th>Role</th></tr></thead><tbody><tr><td>Player</td><td>The player's EVA: movement, camera, animation, input, power cable</td></tr><tr><td>Combat</td><td>Weapons, damage, AT field, ultimates and Angels</td></tr><tr><td>World</td><td>Tokyo-3, destruction, visual effects and sounds</td></tr><tr><td>Game</td><td>Match flow, split screen, missions, graphics quality</td></tr><tr><td>UI</td><td>Menus, cockpit HUD, launch and victory screens</td></tr></tbody></table></div>
+    <p>Each EVA is a self-contained object that adds its own components (AT field, ultimate, specialties, cable). Systems communicate <strong>through events</strong> (damage, respawn, body change) instead of referencing each other directly: a pilot or an Angel can be added without touching the rest of the game.</p>
+  </section>
+
+  <section class="section" id="geant">
+    <h2>Moving like a giant</h2>
+    <p>The goal was the feeling of being a giant: <strong>heavy to get going, very fast once moving</strong>.</p>
+    <div class="grille-2">
+      <div class="carte">
+        <h3>Movement</h3>
+        <ul class="liste">
+          <li>momentum running: speed keeps rising while you run straight, up to 540 km/h</li>
+          <li>charged super jump, with a trajectory preview</li>
+          <li>slide, ground slam, wall bounce, climbing low rooftops</li>
+          <li>speed changed by the shield, rage or low battery</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Camera</h3>
+        <ul class="liste">
+          <li>first-person view, switch to third person</li>
+          <li>different settings for mouse and gamepad</li>
+          <li>recoil, impact shake, anime-style speed lines</li>
+          <li>in third person, buildings hiding the EVA fade out</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Animation</h3>
+        <ul class="liste">
+          <li>Mixamo animations adapted to a 40 m EVA</li>
+          <li>real-time layer: body sinking on each step, arms hanging</li>
+          <li>inverse kinematics: the hands follow the weapon's grip and handguard</li>
+          <li>dedicated poses: shield, rage, lance throw, kneeling shot</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Controls</h3>
+        <ul class="liste">
+          <li>one keyboard / mouse layout and one gamepad layout per player</li>
+          <li>handling the second player in split screen</li>
+          <li>shots only count when the game actually has control of the mouse</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="combat">
+    <h2>Combat</h2>
+    <div class="grille-2">
+      <div class="carte">
+        <h3>Pallet rifle</h3>
+        <p>Precise shots from the camera, spread that grows in bursts, recoil, tracers, ejected casings and animated reloads. Its shells rip chunks off buildings.</p>
+      </div>
+      <div class="carte">
+        <h3>Progressive knife</h3>
+        <p>Three-hit combo with glowing arcs, and a blade that vibrates and heats up.</p>
+      </div>
+      <div class="carte">
+        <h3>AT field</h3>
+        <p>The series' octagonal shield blocks shots from the front. Each hit drains energy, and it shatters when depleted (unavailable for 4 seconds). It is drawn by a shader written for the game.</p>
+      </div>
+      <div class="carte">
+        <h3>Power cable</h3>
+        <p>The EVA is connected to a socket by a 900 m cable drawn in real time. Go too far and it ejects: 60 seconds of battery to plug into a socket, otherwise the EVA shuts down.</p>
+      </div>
+    </div>
+    <p>The weapon 3D models come from Sketchfab. I converted them with <strong>a Python tool written for the job</strong>: reorientation, change of axes, smaller textures, materials adapted to URP and attachment points (barrel, left hand, ejection).</p>
+  </section>
+
+  <section class="section" id="monde">
+    <h2>Tokyo-3 and destruction</h2>
+    <p>The city is <strong>generated by code at every launch</strong>, in 3 to 6 seconds: avenues, skyscrapers, houses, cars, trees, launch catapults, the Hakone hills, Lake Ashi and Mount Fuji on the horizon, in a sunset mood.</p>
+    <div class="grille-3">
+      <div class="carte">
+        <h3>Merging into sectors</h3>
+        <p>23,126 objects grouped into 590 sectors: from thousands of draw calls down to a few hundred.</p>
+      </div>
+      <div class="carte">
+        <h3>Destruction</h3>
+        <p>Each building is split into blocks. Shots, impacts and landings tear them off; they fall with real physics, then disappear.</p>
+      </div>
+      <div class="carte">
+        <h3>Home-made effects</h3>
+        <p>Explosions, smoke, dust, shock waves and lightning drawn by code, with no imported particle system.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="anges">
+    <h2>The Angels</h2>
+    <p>Each Angel inherits from a common base (health, AT field, cross-of-light death as in the series) and only defines its look and behavior. Their AT field absorbs damage from a distance: you have to get close, or use an ultimate that pierces it.</p>
+    <div class="tableau "><table><thead><tr><th>Angel</th><th>What it does</th><th>How to beat it</th></tr></thead><tbody><tr><td><strong>Ramiel</strong></td><td>A crystal octahedron that bristles with spikes, charges, then fires a beam that destroys everything</td><td>Dodge the beam or block it with the AT field, then get close</td></tr><tr><td><strong>Sahaquiel</strong></td><td>A giant eye that bombards from the sky, then dives onto the city</td><td>Catch it with the AT field raised as it falls</td></tr><tr><td><strong>Leliel</strong></td><td>Its sphere is only a shadow: its real body is the black disc on the ground, which swallows the city</td><td>Shoot the shadow on the ground without getting sucked in</td></tr></tbody></table></div>
+    <p>A mission follows the rhythm of the series: a “PATTERN BLUE” alert with a siren, the Angel's health bar, warnings before its attacks, then an “ANGEL DEFEATED” screen with the time achieved. Each Angel has its own sound presence: humming, synthesized scream and final explosion.</p>
+  </section>
+
+  <section class="section" id="interface">
+    <h2>Interface, menus and sound</h2>
+    <div class="grille-2">
+      <div class="carte">
+        <h3>Menus</h3>
+        <p>A Grognon Production splash screen, then a main menu inspired by the first Halo games, over Tokyo-3: split screen, training, missions, options and credits. Each player picks a pilot and gets ready.</p>
+      </div>
+      <div class="carte">
+        <h3>Cockpit HUD</h3>
+        <p>Inspired by NERV's screens: integrity, sync ratio, AT field, ultimate, ammo, battery, speed, altitude and locked target.</p>
+      </div>
+      <div class="carte">
+        <h3>Options</h3>
+        <p>Automatic or manual graphics quality, sensitivity, axis inversion, volume, split-screen layout, vibration.</p>
+      </div>
+      <div class="carte">
+        <h3>Sound</h3>
+        <p>Almost all sounds are synthesized by code at launch: gunshots, heavy footsteps with servo motors, sirens, MAGI beeps and Angel voices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rendu">
+    <h2>Rendering and optimization</h2>
+    <div class="tableau "><table><thead><tr><th>Shader</th><th>Effect</th></tr></thead><tbody><tr><td>AT field</td><td>Concentric orange octagons, burning edges and shimmer</td></tr><tr><td>Lake water</td><td>Ripples, sky reflection and the glint of the setting sun</td></tr><tr><td>Angel crystal</td><td>Ramiel's crystal body, glowing edges and energy rising during the charge</td></tr></tbody></table></div>
+    <p>Optimization was <strong>measured</strong> on my laptop (integrated graphics), with a performance probe and an automatic benchmark:</p>
+    <div class="tableau etroit"><table><thead><tr><th>Step</th><th>Frames per second</th><th>GPU time</th></tr></thead><tbody><tr><td>Before (1080p)</td><td>28</td><td>20 ms</td></tr><tr><td>After (1080p, medium quality)</td><td>34 to 44</td><td>11 ms</td></tr></tbody></table></div>
+    <ul class="liste">
+      <li>automatic graphics quality based on the GPU, with AMD FSR upscaling and adapted shadows</li>
+      <li>ambient occlusion turned off in low and medium quality: it was redrawing the whole city a second time</li>
+      <li>merging the city into sectors and shared materials for the rubble</li>
+      <li>fewer shadows on small objects and fewer memory allocations every frame</li>
+      <li>a Unity 6 option tested on the benchmark, then removed because it gave no measured gain</li>
+    </ul>
+  </section>
+
+  <section class="section" id="outils">
+    <h2>Tools, delivery and next steps</h2>
+    <div class="grille-3">
+      <div class="carte">
+        <h3>Home-made tools</h3>
+        <p>An editor menu to build scenes, test an action in one click, measure performance and take screenshots.</p>
+      </div>
+      <div class="carte">
+        <h3>Method</h3>
+        <p>Every change is compiled then tested in game, with screenshots and measurements, before being kept.</p>
+      </div>
+      <div class="carte">
+        <h3>Delivery</h3>
+        <p>One button builds Eva.exe (140 MB), without the test scenes, with its icon and a desktop shortcut.</p>
+      </div>
+    </div>
+    <p><strong>Next:</strong> add Sachiel, the first Angel of the series (walking through the city, eye beams, weak point in its core), and fine-tune the on-screen size of the weapons.</p>
+    <div class="tags"><span>Unity 6.3</span><span>C#</span><span>URP</span><span>HLSL</span><span>Input System</span><span>Procedural generation</span><span>Optimization</span><span>Python</span></div>
+  </section>
+
+  <p class="credits">Non-commercial fan game. Neon Genesis Evangelion © khara. 3D models on Sketchfab: allanromanreyes (EVA, CC BY-SA), Joshua Burrows (pallet rifle), Udon-San (progressive knife), Kantrophe (positron rifle) and Rainbow_Slakot (Sachiel), under CC BY license. Animations: Mixamo (Adobe).</p>
+
+  <div class="liens bas-de-page"> <a class="bouton" href="jeux.html">← Video games</a> <a class="bouton" href="projets.html">All my projects</a> </div>
+</main>
+
+<script src="../../main.js"></script>
+</body>
+</html>
+<!-- GROGNON -->

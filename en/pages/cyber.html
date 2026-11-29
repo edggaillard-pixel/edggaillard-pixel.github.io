@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cybersecurity - Edgar Gaillard</title>
+<meta name="description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, Secure Notes and websec-scanner.">
+<link rel="canonical" href="https://edggaillard-pixel.github.io/en/pages/cyber.html">
+<link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/cyber.html">
+<link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/cyber.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cybersecurity - Edgar Gaillard">
+<meta property="og:description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, Secure Notes and websec-scanner.">
+<meta property="og:url" content="https://edggaillard-pixel.github.io/en/pages/cyber.html">
+<meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="sous-page" data-rubrique="cyber">
+
+<canvas id="matrix"></canvas>
+<div id="ombre"></div>
+
+<div class="barre">
+  <a class="logo vers-menu" href="../index.html">&gt; edgar.gaillard<span>_</span></a>
+  <div class="boutons-barre"> <button class="rail petit" type="button" role="switch" aria-checked="true" data-lien="../../pages/cyber.html" aria-label="Version française"><span>FR</span><span>EN</span></button> <a class="retour vers-menu" href="../index.html">← menu</a> </div>
+</div>
+
+<main class="page">
+  <header class="tete">
+    <div class="chemin">~/edgar/<b>cyber</b></div>
+    <h1><em>Cyber</em>security</h1>
+    <p class="intro">Understanding how a system can be attacked in order to design safer applications.</p>
+  </header>
+
+  <section class="section">
+    <h2>My approach</h2>
+    <p>I am teaching myself <strong>computer security</strong>, mainly on the <strong>TryHackMe</strong> platform. This work feeds directly into my development: I think about security from the design stage, not only at the end.</p>
+    <p>I put this knowledge into practice in my own projects, on both sides: <strong>Secure Notes</strong>, an application built to withstand the OWASP Top 10 attacks, and <strong>websec-scanner</strong>, a tool that audits a website's security configuration.</p>
+  </section>
+
+  <section class="section">
+    <h2>Topics covered</h2>
+    <div class="grille-2">
+      <div class="carte">
+        <h3>Linux</h3>
+        <p>Command line, file system, permissions and basic administration.</p>
+      </div>
+      <div class="carte">
+        <h3>Networks</h3>
+        <p>How protocols work, analyzing traffic and exposed services.</p>
+      </div>
+      <div class="carte">
+        <h3>OWASP Top 10</h3>
+        <p>The most common web vulnerabilities (injections, authentication, access control) and how to protect against them.</p>
+      </div>
+      <div class="carte">
+        <h3>Privileges and data</h3>
+        <p>Managing user rights and protecting personal data.</p>
+      </div>
+      <div class="carte">
+        <h3>Applied cryptography</h3>
+        <p>Password hashing with Argon2id, encryption of data at rest with AES-256-GCM, TLS configuration.</p>
+      </div>
+      <div class="carte">
+        <h3>Threat modeling</h3>
+        <p>STRIDE analysis of an architecture: assets, trust boundaries, possible attackers and countermeasures.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Put into practice</h2>
+    <div class="grille-2">
+      <div class="carte projet">
+        <div class="type">Defense · secure development</div>
+        <h3>Secure Notes</h3>
+        <p>A note and file sharing application where every OWASP Top 10 risk is handled in the code. I modeled 24 threats with the STRIDE method, each linked to a countermeasure and a test: 64 security tests in total (injections, XSS, CSRF, access control, brute force, upload).</p>
+        <div class="galerie">
+          <figure>
+            <a href="../../images/secure-notes/base-chiffree.webp" target="_blank" rel="noopener"><img src="../../images/secure-notes/base-chiffree.webp" alt="Contents of the notes table in the database, unreadable because it is encrypted with AES-256-GCM" loading="lazy"></a>
+            <figcaption>In the database, titles and contents are encrypted with AES-256-GCM</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/secure-notes/force-brute-bloquee.webp" target="_blank" rel="noopener"><img src="../../images/secure-notes/force-brute-bloquee.webp" alt="Login screen showing Too many requests after several attempts" loading="lazy"></a>
+            <figcaption>Brute force: repeated attempts are blocked</figcaption>
+          </figure>
+        </div>
+        <div class="tags"><span>Argon2id</span><span>AES-256-GCM</span><span>CSP</span><span>STRIDE</span><span>Hardened Docker</span></div>
+        <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/secure-notes" target="_blank" rel="noopener">View the code ↗</a></div>
+      </div>
+      <div class="carte projet">
+        <div class="type">Audit · configuration analysis</div>
+        <h3>websec-scanner</h3>
+        <p>A Python scanner that checks a site's security configuration: HTTP headers, CSP, cookies, TLS and exposed sensitive files. Each issue is linked to the OWASP Top 10 and a CWE, and the tool refuses to run without explicit authorization.</p>
+        <div class="galerie">
+          <figure>
+            <a href="../../images/websec/websec-terminal.jpg" target="_blank" rel="noopener"><img src="../../images/websec/websec-terminal.jpg" alt="websec-scanner output in the terminal, with issues sorted by severity" loading="lazy"></a>
+            <figcaption>The scan in the terminal, against a local demo server</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/websec/websec-rapport-fr.jpg" target="_blank" rel="noopener"><img src="../../images/websec/websec-rapport-fr.jpg" alt="HTML report in French generated by websec-scanner" loading="lazy"></a>
+            <figcaption>The HTML report (here in French), with recommendations</figcaption>
+          </figure>
+        </div>
+        <div class="tags"><span>OWASP Top 10</span><span>CWE</span><span>TLS</span><span>JSON / HTML reports</span></div>
+        <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/websec-scanner" target="_blank" rel="noopener">View the code ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Also applied in a university project</h2>
+    <div class="carte">
+      <h3>SportLegacy</h3>
+      <p>On this e-commerce site, I applied these ideas to authentication, session management and the protection of user data.</p>
+      <div class="liens"><a class="bouton" href="https://l1.dptinfo-usmb.fr/~grp8/index.php" target="_blank" rel="noopener">View the project ↗</a></div>
+    </div>
+  </section>
+
+  <nav class="suite"></nav>
+</main>
+
+<script src="../../main.js"></script>
+</body>
+</html>
+<!-- GROGNON -->

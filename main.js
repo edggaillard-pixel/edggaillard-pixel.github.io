@@ -1,4 +1,35 @@
-const rubriques = [
+const anglais = document.documentElement.lang == "en";
+
+const textes = anglais ? {
+  precedent: "← previous",
+  suivant: "next →",
+  copie: "copied!",
+  selection: "select the text",
+  videoAbsente: "The video was not found in the portfolio folder.",
+  voirYoutube: "Watch on YouTube ↗",
+  video: "Video",
+  photo: "Photo"
+} : {
+  precedent: "← précédent",
+  suivant: "suivant →",
+  copie: "copié !",
+  selection: "sélectionne le texte",
+  videoAbsente: "La vidéo n'a pas été trouvée dans le dossier du portfolio.",
+  voirYoutube: "Voir sur YouTube ↗",
+  video: "Vidéo",
+  photo: "Photo"
+};
+
+const rubriques = anglais ? [
+  { id: "apropos", icone: "avatar", titre: "About me", sousTitre: "My profile" },
+  { id: "projets", icone: "terminal", titre: "My projects", sousTitre: "What I have built" },
+  { id: "parcours", icone: "toque", titre: "My background", sousTitre: "Education and experience" },
+  { id: "sport", icone: "ballon", titre: "Sport", sousTitre: "American football and rugby" },
+  { id: "contact", icone: "enveloppe", titre: "Contact", sousTitre: "Get in touch" },
+  { id: "competences", icone: "puce", titre: "Skills", sousTitre: "With proof" },
+  { id: "cyber", icone: "cadenas", titre: "Cybersecurity", sousTitre: "What I am learning" },
+  { id: "jeux", icone: "manette", titre: "Video games", sousTitre: "Unity and web games" }
+] : [
   { id: "apropos", icone: "avatar", titre: "Qui suis-je ?", sousTitre: "Mon profil" },
   { id: "projets", icone: "terminal", titre: "Mes projets", sousTitre: "Ce que j'ai réalisé" },
   { id: "parcours", icone: "toque", titre: "Mon parcours", sousTitre: "Formation et expériences" },
@@ -166,8 +197,8 @@ function lancerSousPage() {
     const avant = rubriques[(num - 1 + rubriques.length) % rubriques.length];
     const apres = rubriques[(num + 1) % rubriques.length];
     suite.innerHTML =
-      '<a href="' + avant.id + '.html">← précédent<b>' + avant.titre + '</b></a>' +
-      '<a href="' + apres.id + '.html">suivant →<b>' + apres.titre + '</b></a>';
+      '<a href="' + avant.id + '.html">' + textes.precedent + '<b>' + avant.titre + '</b></a>' +
+      '<a href="' + apres.id + '.html">' + textes.suivant + '<b>' + apres.titre + '</b></a>';
 
     suite.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", (e) => {
@@ -181,16 +212,17 @@ function lancerSousPage() {
   }
 
   document.querySelectorAll(".video[data-youtube]").forEach(lancerVideo);
+  document.querySelectorAll(".diaporama").forEach(lancerDiaporama);
 
   document.querySelectorAll("[data-copier]").forEach((bouton) => {
     bouton.addEventListener("click", () => {
       const texte = bouton.dataset.copier;
       const ancien = bouton.textContent;
       navigator.clipboard.writeText(texte).then(() => {
-        bouton.textContent = "copié !";
+        bouton.textContent = textes.copie;
         setTimeout(() => { bouton.textContent = ancien; }, 1500);
       }).catch(() => {
-        bouton.textContent = "sélectionne le texte";
+        bouton.textContent = textes.selection;
       });
     });
   });
@@ -919,14 +951,14 @@ function lancerVideo(cadre) {
       cadre.classList.add("hors-ligne");
       cadre.innerHTML =
         '<div class="message-video">' +
-          '<p>La vidéo n\'a pas été trouvée dans le dossier du portfolio.</p>' +
-          '<a class="bouton plein" href="' + lien + '" target="_blank" rel="noopener">Voir sur YouTube ↗</a>' +
+          '<p>' + textes.videoAbsente + '</p>' +
+          '<a class="bouton plein" href="' + lien + '" target="_blank" rel="noopener">' + textes.voirYoutube + '</a>' +
         '</div>';
       return;
     }
     const iframe = document.createElement("iframe");
     iframe.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&loop=1&playlist=" + id + "&playsinline=1&rel=0";
-    iframe.title = cadre.dataset.titre || "Vidéo";
+    iframe.title = cadre.dataset.titre || textes.video;
     iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.allowFullscreen = true;
@@ -938,3 +970,86 @@ function lancerVideo(cadre) {
   cadre.appendChild(video);
   video.play().catch(() => {});
 }
+
+function lancerInterrupteurs() {
+  document.querySelectorAll(".rail[data-lien]").forEach((rail) => {
+    rail.addEventListener("click", () => {
+      rail.setAttribute("aria-checked", rail.getAttribute("aria-checked") == "true" ? "false" : "true");
+      document.body.classList.add("depart");
+      setTimeout(() => { window.location.href = rail.dataset.lien; }, 300);
+    });
+  });
+  document.querySelectorAll(".rail[data-cv-fr]").forEach((rail) => {
+    const lien = rail.parentElement.querySelector(".telecharger");
+    rail.addEventListener("click", () => {
+      const anglaisChoisi = rail.getAttribute("aria-checked") != "true";
+      rail.setAttribute("aria-checked", anglaisChoisi ? "true" : "false");
+      lien.href = anglaisChoisi ? rail.dataset.cvEn : rail.dataset.cvFr;
+    });
+  });
+}
+lancerInterrupteurs();
+
+function lancerDiaporama(diaporama) {
+  const vues = Array.from(diaporama.querySelectorAll("figure"));
+  const points = diaporama.querySelector(".points");
+  const compteur = diaporama.querySelector(".compteur");
+  const duree = 4500;
+  const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let index = 0;
+  let ecoule = 0;
+  let pause = false;
+  let dernier = performance.now();
+  let departX = null;
+
+  vues.forEach((vue, i) => {
+    const point = document.createElement("button");
+    point.type = "button";
+    point.setAttribute("aria-label", textes.photo + " " + (i + 1));
+    point.addEventListener("click", () => aller(i));
+    points.appendChild(point);
+  });
+  const boutons = Array.from(points.children);
+
+  function aller(i) {
+    index = (i + vues.length) % vues.length;
+    vues.forEach((v, n) => {
+      v.classList.toggle("active", n == index);
+      v.setAttribute("aria-hidden", n == index ? "false" : "true");
+    });
+    boutons.forEach((b, n) => b.classList.toggle("actif", n == index));
+    compteur.textContent = String(index + 1).padStart(2, "0") + " / " + String(vues.length).padStart(2, "0");
+    ecoule = 0;
+  }
+
+  diaporama.querySelector(".avant").addEventListener("click", () => aller(index - 1));
+  diaporama.querySelector(".apres").addEventListener("click", () => aller(index + 1));
+  diaporama.addEventListener("keydown", (e) => {
+    if (e.key == "ArrowRight") aller(index + 1);
+    if (e.key == "ArrowLeft") aller(index - 1);
+  });
+  diaporama.addEventListener("mouseenter", () => { pause = true; });
+  diaporama.addEventListener("mouseleave", () => { pause = false; });
+  diaporama.addEventListener("touchstart", (e) => { departX = e.touches[0].clientX; }, { passive: true });
+  diaporama.addEventListener("touchend", (e) => {
+    if (departX === null) return;
+    const ecart = e.changedTouches[0].clientX - departX;
+    if (Math.abs(ecart) > 40) aller(index + (ecart < 0 ? 1 : -1));
+    departX = null;
+  });
+
+  function tic(t) {
+    const dt = t - dernier;
+    dernier = t;
+    if (!pause && !calme && !document.hidden) {
+      ecoule += dt;
+      if (ecoule >= duree) aller(index + 1);
+    }
+    requestAnimationFrame(tic);
+  }
+
+  aller(0);
+  requestAnimationFrame(tic);
+}
+
+// GROGNON
