@@ -752,6 +752,9 @@ body.sans-defilement { overflow: hidden; }
 @keyframes apparition { from { opacity: 0; transform: scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .visionneuse img { animation: none; } }
 .interrupteurs { flex-direction: column; align-items: flex-start; gap: 8px; }
-.interrupteurs .inter .nom { min-width: 62px; }
+
+.interrupteurs .inter { display: grid; grid-template-columns: 70px auto; gap: 10px; padding: 6px 8px 6px 8px; }
+.interrupteurs .inter .nom { padding-left: 4px; }
+.interrupteurs .telecharger { width: 70px; font-size: 12px; letter-spacing: 0.03em; }
 
 /* GROGNON */
