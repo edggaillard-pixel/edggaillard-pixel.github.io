@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=20261207c">
+<link rel="stylesheet" href="../style.css?v=20261207d">
 </head>
 <body class="sous-page" data-rubrique="projets">
 
@@ -40,52 +40,6 @@
     <h1>Mes <em>projets</em></h1>
     <p class="intro">Des projets universitaires et personnels : un essayage de tatouages en 3D, une application sécurisée, un outil d'audit de sécurité, un logiciel de bureau, des sites web et un jeu multijoueur.</p>
   </header>
-
-  <section class="section">
-    <h2>À la une</h2>
-    <article class="carte projet vedette">
-      <div class="vedette-haut">
-        <div class="galerie vedette-image">
-          <figure><a href="../images/calquela-tatouage.jpg"><img src="../images/calquela-tatouage.jpg" alt="Avatar 3D vu de dos avec un tatouage mandala posé entre les omoplates" loading="lazy"></a><figcaption>Un motif posé sur le dos de l'avatar</figcaption></figure>
-        </div>
-        <div class="vedette-texte">
-          <div class="type">Projet personnel · 2026</div>
-          <h3>CalqueLa</h3>
-          <p class="accroche">Essayez votre tatouage en 3D avant de passer sous l'aiguille.</p>
-          <p>Une application web qui permet d'essayer un tatouage sur un corps en 3D. On choisit un vrai personnage 3D dans une
-          galerie ou on crée un <strong>avatar sur mesure</strong> : homme ou femme, taille, corpulence, musculature, visage, teint
-          et coupe de cheveux.</p>
-          <div class="tags"><span>Three.js</span><span>JavaScript</span><span>WebGL</span><span>Java</span><span>Spring Boot</span><span>Vite</span><span>GitHub Actions</span></div>
-          <div class="liens">
-            <a class="bouton plein" href="https://edggaillard-pixel.github.io/calquela/" target="_blank" rel="noopener">Essayer en ligne ↗</a>
-            <a class="bouton" href="https://github.com/edggaillard-pixel/calquela" target="_blank" rel="noopener">Code source ↗</a>
-          </div>
-        </div>
-      </div>
-      <div class="vedette-bas">
-        <div>
-          <p>On importe ensuite le dessin d'un tatoueur : le fond est retiré automatiquement, et on garde toutes les couleurs ou
-          seulement le trait noir. Le motif se pose directement sur la peau, à plat ou enroulé autour d'un bras ou d'une jambe,
-          sans limite de taille, et il <strong>suit le corps quand on change la pose</strong>. Le résultat s'exporte en image et
-          les projets se partagent, sans créer de compte.</p>
-          <div class="grille-2 colonnes-liste">
-          <ul class="liste">
-            <li>frontend Three.js + Vite : les tatouages sont peints dans la texture de la peau, par un rendu dans l'espace UV</li>
-            <li>shader de peau à diffusion sous la surface et occlusion ambiante (GTAO)</li>
-          </ul>
-          <ul class="liste">
-            <li>avatar paramétrique construit à partir des données MakeHuman (CC0), avec des morph targets</li>
-            <li>galerie de personnages Microsoft Rocketbox (MIT), animés par leur squelette</li>
-            <li>backend Java 21 / Spring Boot 3, déploiement sur GitHub Pages par GitHub Actions</li>
-          </ul>
-        </div>
-        </div>
-        <div class="galerie vedette-image">
-          <figure><a href="../images/calquela-personnages.jpg"><img src="../images/calquela-personnages.jpg" alt="Interface de CalqueLa avec la galerie de personnages 3D et l'avatar sur mesure" loading="lazy"></a><figcaption>La galerie de personnages et l'avatar sur mesure</figcaption></figure>
-        </div>
-      </div>
-    </article>
-  </section>
 
   <section class="section">
     <h2>Projets Python</h2>
@@ -214,6 +168,44 @@
   <section class="section">
     <h2>Projets web</h2>
     <div class="grille-2">
+      <article class="carte projet large">
+        <div class="type">Projet personnel · 2026</div>
+        <h3>CalqueLa</h3>
+        <p class="accroche">Essayez votre tatouage en 3D avant de passer sous l'aiguille.</p>
+        <div class="galerie">
+          <figure>
+            <img src="../images/calquela-tatouage.jpg" alt="Avatar 3D vu de dos avec un tatouage mandala posé entre les omoplates" loading="lazy">
+            <figcaption>Un motif posé sur le dos de l'avatar</figcaption>
+          </figure>
+          <figure>
+            <img src="../images/calquela-personnages.jpg" alt="Interface de CalqueLa avec la galerie de personnages 3D et l'avatar sur mesure" loading="lazy">
+            <figcaption>La galerie de personnages et l'avatar sur mesure</figcaption>
+          </figure>
+        </div>
+        <p>Une application web qui permet d'essayer un tatouage sur un corps en 3D. On choisit un vrai personnage 3D dans une
+        galerie ou on crée un <strong>avatar sur mesure</strong> : homme ou femme, taille, corpulence, musculature, visage, teint
+        et coupe de cheveux.</p>
+        <p>On importe ensuite le dessin d'un tatoueur : le fond est retiré automatiquement, et on garde toutes les couleurs ou
+        seulement le trait noir. Le motif se pose directement sur la peau, à plat ou enroulé autour d'un bras ou d'une jambe,
+        sans limite de taille, et il <strong>suit le corps quand on change la pose</strong>. Le résultat s'exporte en image et
+        les projets se partagent, sans créer de compte.</p>
+        <div class="grille-2 colonnes-liste">
+          <ul class="liste">
+            <li>frontend Three.js + Vite : les tatouages sont peints dans la texture de la peau, par un rendu dans l'espace UV</li>
+            <li>shader de peau à diffusion sous la surface et occlusion ambiante (GTAO)</li>
+          </ul>
+          <ul class="liste">
+            <li>avatar paramétrique construit à partir des données MakeHuman (CC0), avec des morph targets</li>
+            <li>galerie de personnages Microsoft Rocketbox (MIT), animés par leur squelette</li>
+            <li>backend Java 21 / Spring Boot 3, déploiement sur GitHub Pages par GitHub Actions</li>
+          </ul>
+        </div>
+        <div class="tags"><span>Three.js</span><span>JavaScript</span><span>WebGL</span><span>Java</span><span>Spring Boot</span><span>Vite</span><span>GitHub Actions</span></div>
+        <div class="liens">
+          <a class="bouton plein" href="https://edggaillard-pixel.github.io/calquela/" target="_blank" rel="noopener">Essayer en ligne ↗</a>
+          <a class="bouton" href="https://github.com/edggaillard-pixel/calquela" target="_blank" rel="noopener">Code source ↗</a>
+        </div>
+      </article>
 
       <article class="carte projet">
         <div class="type">Projet personnel</div>
@@ -275,7 +267,7 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../main.js?v=20261207c"></script>
+<script src="../main.js?v=20261207d"></script>
 <script data-goatcounter="https://edggaillard.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

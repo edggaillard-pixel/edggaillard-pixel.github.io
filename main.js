@@ -115,19 +115,6 @@ function initMatrix() {
 }
 
 let dernierFrameMatrix = 0;
-const sourisPluie = { x: -999, y: -999, actif: false };
-
-if (document.getElementById("scene")) {
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType != "mouse") return;
-    sourisPluie.x = e.clientX;
-    sourisPluie.y = e.clientY;
-    sourisPluie.actif = true;
-  });
-  document.addEventListener("pointerleave", () => {
-    sourisPluie.actif = false;
-  });
-}
 
 function dessinerMatrix(temps) {
   requestAnimationFrame(dessinerMatrix);
@@ -140,43 +127,25 @@ function dessinerMatrix(temps) {
   ctx.font = taille + "px monospace";
   ctx.textBaseline = "top";
 
-  if (sourisPluie.actif) {
-    const halo = ctx.createRadialGradient(sourisPluie.x, sourisPluie.y, 0, sourisPluie.x, sourisPluie.y, 150);
-    halo.addColorStop(0, "rgba(25, 255, 140, 0.05)");
-    halo.addColorStop(1, "rgba(25, 255, 140, 0)");
-    ctx.fillStyle = halo;
-    ctx.fillRect(sourisPluie.x - 150, sourisPluie.y - 150, 300, 300);
-  }
 
   for (let i = 0; i < colonnes.length; i++) {
     const col = colonnes[i];
+    if (Math.random() > col.vitesse) continue;
+
     const x = i * taille;
-    const ecartX = sourisPluie.actif ? Math.abs(x + taille / 2 - sourisPluie.x) : 9999;
-    const proche = ecartX < 110;
-    if (!proche && Math.random() > col.vitesse) continue;
 
     if (col.y >= 0) {
-      const yTete = col.y * taille;
-      const ecart = Math.hypot(ecartX, yTete - sourisPluie.y);
-      const trou = sourisPluie.actif && ecart < 56;
       if (col.lettre > 0) {
         const avant = col.texte[col.lettre - 1];
         ctx.fillStyle = "black";
         ctx.fillRect(x, (col.y - 1) * taille, taille, taille);
-        if (!trou) {
-          ctx.fillStyle = proche ? "#5dffae" : "#12e07a";
-          ctx.fillText(avant, x, (col.y - 1) * taille);
-        }
+        ctx.fillStyle = "#12e07a";
+        ctx.fillText(avant, x, (col.y - 1) * taille);
       }
       const lettre = col.texte[col.lettre];
-      if (lettre && lettre != " " && !trou) {
-        ctx.fillStyle = proche ? "#ffffff" : "#d6ffe6";
-        if (proche) {
-          ctx.shadowColor = "#19ff8c";
-          ctx.shadowBlur = 10;
-        }
-        ctx.fillText(lettre, x, yTete);
-        ctx.shadowBlur = 0;
+      if (lettre && lettre != " ") {
+        ctx.fillStyle = "#d6ffe6";
+        ctx.fillText(lettre, x, col.y * taille);
       }
       col.lettre++;
     }
@@ -319,7 +288,7 @@ function iconeEnTete(nom) {
   tete.appendChild(toile);
 
   const renderer = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -359,10 +328,14 @@ function iconeEnTete(nom) {
 
   const horloge = new THREE.Clock();
   let apparition = 0;
+  let attente = 0;
   function boucle() {
     requestAnimationFrame(boucle);
-    if (!visible) return;
-    const dt = Math.min(horloge.getDelta(), 0.05);
+    if (!visible || document.hidden) return;
+    attente += horloge.getDelta();
+    if (attente < 1 / 30) return;
+    const dt = Math.min(attente, 0.05);
+    attente = 0;
     const t = horloge.elapsedTime;
     apparition = Math.min(1, apparition + dt * 1.6);
     const a = 1 - Math.pow(1 - apparition, 3);
@@ -754,9 +727,9 @@ function lancerMenu() {
     const groupe = new THREE.Group();
 
     const matBrique = new THREE.MeshPhysicalMaterial({
-      color: 0x081a11,
-      metalness: 0.25,
-      roughness: 0.32,
+      color: 0x04110a,
+      metalness: 0.1,
+      roughness: 0.18,
       clearcoat: 1,
       clearcoatRoughness: 0.18,
       emissive: 0x00ff66,
@@ -764,6 +737,35 @@ function lancerMenu() {
       transparent: true,
       opacity: 0.9
     });
+    const effet = { uTemps: { value: 0 }, uSurvol: { value: 0 }, uDecal: { value: Math.random() } };
+    matBrique.userData.effet = effet;
+    matBrique.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, effet);
+      sh.vertexShader = "varying vec3 vPosBrique;\n" + sh.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvPosBrique = position;"
+      );
+      sh.fragmentShader = "uniform float uTemps;\nuniform float uSurvol;\nuniform float uDecal;\nvarying vec3 vPosBrique;\n" + sh.fragmentShader.replace(
+        "#include <dithering_fragment>",
+        [
+          "vec3 vueBrique = normalize(vViewPosition);",
+          "float bordVerre = pow(1.0 - abs(dot(normalize(normal), vueBrique)), 2.2);",
+          "vec2 pb = vPosBrique.xy / vec2(" + (LARGEUR / 2).toFixed(2) + ", " + (HAUTEUR / 2).toFixed(2) + ");",
+          "float coeur = 1.0 - smoothstep(0.0, 1.15, length(pb));",
+          "float onde = 0.5 + 0.5 * sin(pb.x * 2.2 + pb.y * 1.6 + uTemps * 0.9 + uDecal * 6.28);",
+          "float reflet = fract(pb.x * 0.22 + pb.y * 0.32 - uTemps * 0.07 + uDecal);",
+          "float bande = smoothstep(0.035, 0.0, abs(reflet - 0.5)) + 0.35 * smoothstep(0.12, 0.0, abs(reflet - 0.5));",
+          "float lignes = 0.5 + 0.5 * sin(vPosBrique.y * 70.0 - uTemps * 3.0);",
+          "vec3 neon = vec3(0.10, 1.0, 0.55);",
+          "gl_FragColor.rgb += neon * bordVerre * (0.30 + 0.75 * uSurvol);",
+          "gl_FragColor.rgb += neon * coeur * onde * (0.035 + 0.16 * uSurvol);",
+          "gl_FragColor.rgb += vec3(0.75, 1.0, 0.88) * bande * (0.05 + 0.16 * uSurvol);",
+          "gl_FragColor.rgb += neon * lignes * 0.025 * uSurvol;",
+          "gl_FragColor.a = min(1.0, gl_FragColor.a + bordVerre * 0.35 * opacity);",
+          "#include <dithering_fragment>"
+        ].join("\n")
+      );
+    };
     const corps = new THREE.Mesh(geoBrique, matBrique);
     corps.userData.num = i;
 
@@ -815,7 +817,6 @@ function lancerMenu() {
 
   const souris = new THREE.Vector2(10, 10);
   const raycaster = new THREE.Raycaster();
-  const bulle = document.getElementById("bulle");
 
   function placerBriques() {
     if (!innerWidth || !innerHeight) return;
@@ -899,7 +900,6 @@ function lancerMenu() {
     etat = "ouverture";
     briqueOuverte = b;
     briqueSurvolee = null;
-    bulle.classList.remove("visible");
     canvasScene.style.cursor = "default";
 
     const pos = b.position.clone();
@@ -1001,22 +1001,6 @@ function lancerMenu() {
     }
   });
 
-  const v = new THREE.Vector3();
-  function placerBulle(b) {
-    if (!b) {
-      bulle.classList.remove("visible");
-      return;
-    }
-    bulle.querySelector("b").textContent = b.rubrique.titre;
-    bulle.querySelector("small").textContent = b.rubrique.sousTitre;
-
-    v.set(0, HAUTEUR / 2 + 0.15, DEVANT);
-    b.groupe.localToWorld(v);
-    v.project(camera);
-    bulle.style.left = ((v.x + 1) / 2) * innerWidth + "px";
-    bulle.style.top = ((1 - v.y) / 2) * innerHeight + "px";
-    bulle.classList.add("visible");
-  }
 
   const horloge = new THREE.Clock();
   const lerp = THREE.MathUtils.lerp;
@@ -1034,7 +1018,6 @@ function lancerMenu() {
       else briqueSurvolee = null;
 
       canvasScene.style.cursor = (briqueSurvolee && !modeClavier) ? "pointer" : "default";
-      placerBulle(briqueSurvolee);
     }
 
     if (anim.versAccueil) anim.arrivee.copy(positionDepart);
@@ -1097,6 +1080,8 @@ function lancerMenu() {
       }
 
       b.matBrique.emissiveIntensity = 0.02 + b.survol * 0.1;
+      b.matBrique.userData.effet.uTemps.value = t;
+      b.matBrique.userData.effet.uSurvol.value = b.survol;
       b.matBrique.opacity = (0.9 - b.recul * 0.55) * b.apparition;
       b.matContour.opacity = (0.35 + b.survol * 0.65) * (1 - b.recul * 0.7) * b.apparition;
       b.matHalo.opacity = b.survol * 0.75;
@@ -1109,29 +1094,32 @@ function lancerMenu() {
       b.icone.anim(t, b.survol);
     }
 
-    if (nomsTactiles.length) placerNoms();
+    placerNoms();
     renderer.render(scene, camera);
   }
 
-  const nomsTactiles = [];
-  if (window.matchMedia("(hover: none)").matches) {
-    briques.forEach((b) => {
-      const nom = document.createElement("div");
-      nom.className = "nom-brique";
-      nom.textContent = b.rubrique.titre;
-      document.body.appendChild(nom);
-      nomsTactiles.push(nom);
-    });
-  }
+  const tactile = window.matchMedia("(hover: none)").matches;
+  const nomsBriques = briques.map((b) => {
+    const nom = document.createElement("div");
+    nom.className = "nom-brique" + (tactile ? " tactile" : "");
+    nom.innerHTML = "<b></b><small></small>";
+    nom.querySelector("b").textContent = b.rubrique.titre;
+    nom.querySelector("small").textContent = b.rubrique.sousTitre;
+    document.body.appendChild(nom);
+    return nom;
+  });
   const pointNom = new THREE.Vector3();
   function placerNoms() {
     briques.forEach((b, i) => {
-      b.groupe.getWorldPosition(pointNom);
-      pointNom.y -= (HAUTEUR / 2 + 0.08) * b.groupe.scale.y;
+      const nom = nomsBriques[i];
+      const visible = tactile ? b.apparition * (1 - b.recul) : (b == briqueSurvolee ? Math.min(1, b.survol * 1.4) : 0);
+      const opacite = etat == "grille" ? visible : 0;
+      nom.style.opacity = opacite;
+      if (opacite < 0.01) return;
+      pointNom.set(0, -(HAUTEUR / 2 + 0.06), 0);
+      b.groupe.localToWorld(pointNom);
       pointNom.project(camera);
-      const nom = nomsTactiles[i];
-      nom.style.transform = "translate(" + (((pointNom.x + 1) / 2) * innerWidth) + "px," + (((1 - pointNom.y) / 2) * innerHeight) + "px) translateX(-50%)";
-      nom.style.opacity = (etat == "grille" ? 1 : 0) * b.apparition * (1 - b.recul);
+      nom.style.transform = "translate(" + (((pointNom.x + 1) / 2) * innerWidth) + "px," + (((1 - pointNom.y) / 2) * innerHeight) + "px) translateX(-50%) translateY(" + ((1 - opacite) * -6) + "px)";
     });
   }
 
