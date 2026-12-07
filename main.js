@@ -278,8 +278,6 @@ function dechiffrerTitre() {
 function iconeEnTete(nom) {
   const tete = document.querySelector(".tete");
   if (!tete || !window.THREE || tete.classList.contains("avec-photo")) return;
-  const icones = fabriquerIcones();
-  if (!icones[nom]) return;
 
   const toile = document.createElement("canvas");
   toile.className = "icone-tete";
@@ -291,6 +289,7 @@ function iconeEnTete(nom) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
+  const icones = fabriquerIcones(renderer);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
@@ -387,71 +386,240 @@ function revelerAuDefilement() {
   });
 }
 
-function fabriquerIcones() {
-  const vertNeon = new THREE.MeshStandardMaterial({ color: 0x19ff8c, emissive: 0x00d45e, emissiveIntensity: 0.45, metalness: 0.45, roughness: 0.3 });
-  const blanc = new THREE.MeshStandardMaterial({ color: 0xeafff2, emissive: 0xaaffcc, emissiveIntensity: 0.25, roughness: 0.35 });
-  const sombre = new THREE.MeshStandardMaterial({ color: 0x0c2418, metalness: 0.7, roughness: 0.35 });
-  const ecranNoir = new THREE.MeshBasicMaterial({ color: 0x03200f });
-  const traitVert = new THREE.LineBasicMaterial({ color: 0x19ff8c });
+function environnementIcones(renderer) {
+  if (renderer.environnementIcones) return renderer.environnementIcones;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const studio = new THREE.Scene();
+  studio.background = new THREE.Color(0x010604);
+  const boite = new THREE.BoxGeometry(1, 1, 1);
+  const panneaux = [
+    [0, 6, 1, 9, 0.3, 7, 0xffffff],
+    [-6, 1, 3, 0.3, 5, 5, 0x19ff8c],
+    [6, 0.5, 3, 0.3, 4, 4, 0xa6ffd0],
+    [0, -3, 6, 7, 1.2, 0.3, 0x0d7a42],
+    [0, 2, -6, 9, 4, 0.3, 0x0e3324],
+    [3, 3, 6, 2, 2, 0.3, 0xffffff]
+  ];
+  panneaux.forEach(([x, y, z, l, h, p, couleur]) => {
+    const m = new THREE.Mesh(boite, new THREE.MeshBasicMaterial({ color: couleur }));
+    m.position.set(x, y, z);
+    m.scale.set(l, h, p);
+    studio.add(m);
+  });
+  const texture = pmrem.fromScene(studio, 0.035).texture;
+  pmrem.dispose();
+  renderer.environnementIcones = texture;
+  return texture;
+}
+
+function fabriquerIcones(renderer) {
+  const env = renderer ? environnementIcones(renderer) : null;
+
+  function matiere(options) {
+    const m = new THREE.MeshPhysicalMaterial(options);
+    if (env) m.envMap = env;
+    return m;
+  }
+
+  const neon = matiere({ color: 0x14f080, emissive: 0x00843a, emissiveIntensity: 0.28, metalness: 0.2, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55 });
+  const satin = matiere({ color: 0x0fb862, emissive: 0x005a28, emissiveIntensity: 0.25, metalness: 0.1, roughness: 0.5, clearcoat: 0.3, envMapIntensity: 0.45 });
+  const sombre = matiere({ color: 0x03100a, metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 });
+  const chrome = matiere({ color: 0xc8f5dc, metalness: 1, roughness: 0.16, envMapIntensity: 1.1 });
+  const blanc = matiere({ color: 0xeefff5, emissive: 0x9affc8, emissiveIntensity: 0.1, roughness: 0.32, clearcoat: 0.6, envMapIntensity: 0.5 });
+  const lueur = new THREE.MeshBasicMaterial({ color: 0x9dffcc, toneMapped: false });
 
   function objet(geometrie, materiau, x = 0, y = 0, z = 0) {
     const m = new THREE.Mesh(geometrie, materiau);
     m.position.set(x, y, z);
     return m;
   }
-  function cube(l, h, p, materiau, x, y, z) {
-    return objet(new THREE.BoxGeometry(l, h, p), materiau, x, y, z);
+
+  function formeArrondie(l, h, r) {
+    const s = new THREE.Shape();
+    const x = -l / 2;
+    const y = -h / 2;
+    r = Math.max(0.0005, Math.min(r, l / 2, h / 2));
+    s.moveTo(x + r, y);
+    s.lineTo(x + l - r, y);
+    s.quadraticCurveTo(x + l, y, x + l, y + r);
+    s.lineTo(x + l, y + h - r);
+    s.quadraticCurveTo(x + l, y + h, x + l - r, y + h);
+    s.lineTo(x + r, y + h);
+    s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r);
+    s.quadraticCurveTo(x, y, x + r, y);
+    return s;
   }
-  function contour(m) {
-    return new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), traitVert);
+
+  function arrondi(l, h, p, r, biseau) {
+    const b = biseau !== undefined ? biseau : Math.min(r, p / 2) * 0.9;
+    const geo = new THREE.ExtrudeGeometry(formeArrondie(l - b * 2, h - b * 2, r - b), {
+      depth: Math.max(0.001, p - b * 2),
+      bevelEnabled: b > 0,
+      bevelThickness: b,
+      bevelSize: b,
+      bevelSegments: 4,
+      curveSegments: 10
+    });
+    geo.center();
+    return geo;
+  }
+
+  function extrusion(forme, p, b) {
+    const geo = new THREE.ExtrudeGeometry(forme, {
+      depth: Math.max(0.001, p - b * 2),
+      bevelEnabled: true,
+      bevelThickness: b,
+      bevelSize: b,
+      bevelSegments: 4,
+      curveSegments: 24
+    });
+    geo.center();
+    return geo;
+  }
+
+  function baguette(a, b, r, materiau) {
+    const d = new THREE.Vector3().subVectors(b, a);
+    const m = objet(new THREE.CylinderGeometry(r, r, d.length(), 12), materiau);
+    m.position.copy(a).addScaledVector(d, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return m;
+  }
+
+  function tour(points, segments) {
+    return new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments || 48);
   }
 
   const icones = {};
 
   icones.avatar = function () {
     const g = new THREE.Group();
-    const tete = objet(new THREE.SphereGeometry(0.24, 32, 24), vertNeon, 0, 0.3, 0);
-    const corps = objet(new THREE.SphereGeometry(0.42, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), vertNeon, 0, -0.4, 0);
-    corps.scale.set(1, 0.9, 0.7);
-    g.add(tete, corps);
+
+    const buste = objet(tour([[0, -0.5], [0.33, -0.5], [0.41, -0.47], [0.44, -0.38], [0.43, -0.24], [0.37, -0.12], [0.24, -0.05], [0.12, -0.02], [0, -0.02]], 56), neon);
+    buste.scale.z = 0.62;
+    const col = objet(new THREE.TorusGeometry(0.125, 0.028, 16, 40), blanc, 0, -0.03, 0);
+    col.rotation.x = Math.PI / 2;
+    col.scale.y = 0.75;
+    const cou = objet(new THREE.CylinderGeometry(0.08, 0.095, 0.1, 24), satin, 0, 0.02, 0);
+    const badge = objet(arrondi(0.13, 0.08, 0.02, 0.02), lueur, 0.16, -0.24, 0.255);
+    badge.rotation.y = 0.35;
+
+    const tete = new THREE.Group();
+    tete.position.y = 0.25;
+    tete.add(objet(new THREE.SphereGeometry(0.21, 48, 32), neon));
+    const visiere = objet(new THREE.CylinderGeometry(0.214, 0.214, 0.065, 48, 1, true, -1.15, 2.3), lueur, 0, 0.01, 0);
+    visiere.material = lueur.clone();
+    visiere.material.side = THREE.DoubleSide;
+    tete.add(visiere);
+    tete.add(objet(new THREE.SphereGeometry(0.03, 16, 12), chrome, 0.205, 0.01, -0.02));
+    tete.add(objet(new THREE.SphereGeometry(0.03, 16, 12), chrome, -0.205, 0.01, -0.02));
+
+    const orbite = new THREE.Group();
+    orbite.rotation.set(1.2, 0, 0.25);
+    orbite.add(objet(new THREE.TorusGeometry(0.56, 0.006, 8, 120), lueur));
+    const satellite = objet(new THREE.SphereGeometry(0.035, 16, 12), lueur, 0.56, 0, 0);
+    orbite.add(satellite);
+    const anneau = new THREE.Group();
+    anneau.add(orbite);
+
+    g.add(buste, col, cou, badge, tete, anneau);
 
     return {
       groupe: g,
       anim(t, survol) {
-        tete.position.y = 0.3 + Math.sin(t * 2) * 0.02 * (1 + survol * 2);
+        tete.position.y = 0.25 + Math.sin(t * 2) * 0.015 * (1 + survol * 2);
+        tete.rotation.y = Math.sin(t * 0.8) * 0.25 * (0.4 + survol);
+        orbite.rotation.z = t * (0.7 + survol * 2.2);
+        anneau.rotation.y = Math.sin(t * 0.5) * 0.3;
       }
     };
   };
 
   icones.terminal = function () {
     const g = new THREE.Group();
-    const cadre = cube(1, 0.7, 0.1, sombre);
-    const ecran = objet(new THREE.PlaneGeometry(0.88, 0.58), ecranNoir, 0, 0, 0.051);
 
-    const chevron1 = cube(0.14, 0.035, 0.02, vertNeon, -0.325, 0.14, 0.06);
-    chevron1.rotation.z = -0.62;
-    const chevron2 = cube(0.14, 0.035, 0.02, vertNeon, -0.325, 0.06, 0.06);
-    chevron2.rotation.z = 0.62;
-    const curseur = cube(0.11, 0.03, 0.02, blanc, -0.16, 0.04, 0.06);
+    const toile = document.createElement("canvas");
+    toile.width = 512;
+    toile.height = 320;
+    const c = toile.getContext("2d");
+    const texture = new THREE.CanvasTexture(toile);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.anisotropy = 4;
+    const lignes = ["$ npm run dev", "> edgar.gaillard", "> stage 2027"];
+    const total = lignes.reduce((n, l) => n + l.length, 0);
+    let dernier = -1;
 
-    const lignes = [];
-    const largeurs = [0.5, 0.32, 0.42];
-    for (let i = 0; i < 3; i++) {
-      const l = cube(largeurs[i], 0.025, 0.015, vertNeon, -0.38 + largeurs[i] / 2, -0.07 - i * 0.08, 0.06);
-      lignes.push(l);
-      g.add(l);
+    function dessiner(n, curseur) {
+      const fond = c.createRadialGradient(256, 160, 20, 256, 160, 320);
+      fond.addColorStop(0, "#06301c");
+      fond.addColorStop(1, "#010a06");
+      c.fillStyle = fond;
+      c.fillRect(0, 0, 512, 320);
+      c.font = "bold 42px monospace";
+      c.textBaseline = "top";
+      c.shadowColor = "#19ff8c";
+      c.shadowBlur = 10;
+      let reste = n;
+      let x = 26;
+      let y = 22;
+      for (let i = 0; i < lignes.length; i++) {
+        const morceau = lignes[i].slice(0, Math.max(0, reste));
+        c.fillStyle = lignes[i].startsWith("$") ? "#d6ffe6" : "#19ff8c";
+        c.fillText(morceau, 26, 30 + i * 92);
+        if (reste > 0) {
+          x = 26 + c.measureText(morceau).width;
+          y = 30 + i * 92;
+        }
+        reste -= lignes[i].length;
+      }
+      if (curseur) {
+        c.fillStyle = "#d6ffe6";
+        c.fillRect(x + 6, y + 2, 22, 42);
+      }
+      c.shadowBlur = 0;
+      c.fillStyle = "rgba(0, 0, 0, 0.22)";
+      for (let l = 0; l < 320; l += 4) c.fillRect(0, l, 512, 2);
+      texture.needsUpdate = true;
+    }
+    dessiner(0, true);
+
+    const ecran = new THREE.Group();
+    ecran.position.y = 0.1;
+    ecran.add(objet(arrondi(1.04, 0.7, 0.07, 0.07), sombre));
+    ecran.add(objet(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), 0, 0, 0.036));
+    ecran.add(objet(arrondi(0.62, 0.42, 0.12, 0.08), sombre, 0, 0.02, -0.075));
+    ecran.add(objet(new THREE.SphereGeometry(0.012, 12, 8), lueur, 0.46, -0.315, 0.034));
+    const bordLumineux = objet(arrondi(1.0, 0.012, 0.012, 0.005, 0), lueur, 0, -0.338, 0.03);
+    ecran.add(bordLumineux);
+
+    const bras = objet(arrondi(0.09, 0.26, 0.05, 0.02), chrome, 0, -0.34, -0.09);
+    bras.rotation.x = -0.18;
+    const socle = objet(new THREE.CylinderGeometry(0.24, 0.26, 0.03, 48), chrome, 0, -0.475, -0.05);
+    socle.scale.z = 0.55;
+
+    const clavier = new THREE.Group();
+    clavier.position.set(0, -0.47, 0.25);
+    clavier.rotation.x = 0.1;
+    clavier.add(objet(arrondi(0.74, 0.03, 0.22, 0.015), sombre));
+    const geoTouche = arrondi(0.052, 0.018, 0.048, 0.008, 0.006);
+    for (let r = 0; r < 3; r++) {
+      for (let k = 0; k < 11; k++) {
+        clavier.add(objet(geoTouche, r == 1 && k == 5 ? lueur : blanc, -0.3 + k * 0.06, 0.022, -0.065 + r * 0.062));
+      }
     }
 
-    const pied = cube(0.08, 0.14, 0.06, sombre, 0, -0.42, 0);
-    const socle = cube(0.42, 0.04, 0.22, sombre, 0, -0.5, 0);
-    g.add(cadre, contour(cadre), ecran, chevron1, chevron2, curseur, pied, socle);
+    g.add(ecran, bras, socle, clavier);
 
     return {
       groupe: g,
       anim(t, survol) {
-        curseur.visible = Math.floor(t * (2 + survol * 4)) % 2 == 0;
-        for (let i = 0; i < lignes.length; i++) {
-          lignes[i].scale.x = 0.6 + 0.4 * Math.abs(Math.sin(t + i));
+        const avance = Math.floor((t * (12 + survol * 18)) % (total + 24));
+        const n = Math.min(avance, total);
+        const curseur = Math.floor(t * (2 + survol * 4)) % 2 == 0;
+        const cle = n * 2 + (curseur ? 1 : 0);
+        if (cle != dernier) {
+          dernier = cle;
+          dessiner(n, curseur);
         }
       }
     };
@@ -459,57 +627,109 @@ function fabriquerIcones() {
 
   icones.toque = function () {
     const g = new THREE.Group();
+
+    const calotte = objet(tour([[0.27, -0.3], [0.295, -0.22], [0.32, -0.1], [0.335, 0.02], [0.33, 0.09]], 56), sombre, 0, 0, 0);
+    calotte.material = sombre.clone();
+    calotte.material.side = THREE.DoubleSide;
+    const liseret = objet(new THREE.TorusGeometry(0.272, 0.016, 12, 64), neon, 0, -0.295, 0);
+    liseret.rotation.x = Math.PI / 2;
+
     const dessus = new THREE.Group();
-    dessus.add(cube(0.95, 0.05, 0.95, vertNeon, 0, 0.12, 0));
-    dessus.add(objet(new THREE.SphereGeometry(0.045, 16, 12), blanc, 0, 0.16, 0));
-    dessus.add(cube(0.475, 0.014, 0.014, blanc, 0.2375, 0.152, 0));
+    const plateau = objet(arrondi(0.98, 0.98, 0.045, 0.04), neon, 0, 0.115, 0);
+    plateau.rotation.x = Math.PI / 2;
+    const bordPlateau = objet(arrondi(0.99, 0.99, 0.012, 0.04, 0.004), lueur, 0, 0.09, 0);
+    bordPlateau.rotation.x = Math.PI / 2;
+    dessus.add(plateau, bordPlateau);
+    dessus.add(objet(new THREE.SphereGeometry(0.045, 24, 16), chrome, 0, 0.145, 0));
+
+    const cordon = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.15, 0),
+      new THREE.Vector3(0.18, 0.148, 0.03),
+      new THREE.Vector3(0.36, 0.142, -0.01),
+      new THREE.Vector3(0.49, 0.13, 0)
+    ]);
+    dessus.add(objet(new THREE.TubeGeometry(cordon, 32, 0.009, 8, false), blanc));
 
     const pompon = new THREE.Group();
-    pompon.position.set(0.475, 0.15, 0);
-    pompon.add(cube(0.014, 0.28, 0.014, blanc, 0, -0.14, 0));
-    pompon.add(objet(new THREE.CylinderGeometry(0.035, 0.06, 0.12, 12), blanc, 0, -0.32, 0));
+    pompon.position.set(0.49, 0.13, 0);
+    pompon.add(baguette(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.17, 0), 0.008, blanc));
+    pompon.add(objet(new THREE.CylinderGeometry(0.022, 0.03, 0.05, 20), chrome, 0, -0.19, 0));
+    const geoFrange = new THREE.CylinderGeometry(0.0055, 0.0045, 0.13, 6);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const f = objet(geoFrange, i % 3 == 0 ? lueur : blanc, Math.cos(a) * 0.02, -0.275, Math.sin(a) * 0.02);
+      f.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
+      pompon.add(f);
+    }
     dessus.add(pompon);
     dessus.rotation.y = Math.PI / 4;
 
-    const base = objet(new THREE.CylinderGeometry(0.3, 0.34, 0.28, 32), sombre, 0, -0.04, 0);
-    g.add(dessus, base);
+    g.add(calotte, liseret, dessus);
     g.rotation.x = 0.45;
 
     return {
       groupe: g,
       anim(t, survol) {
         pompon.rotation.z = Math.sin(t * 3) * 0.18 * (0.4 + survol * 1.6);
+        pompon.rotation.x = Math.cos(t * 2.3) * 0.08 * (0.4 + survol * 1.6);
       }
     };
   };
 
   icones.ballon = function () {
     const g = new THREE.Group();
-    const ballon = new THREE.Group();
 
-    const forme = objet(new THREE.SphereGeometry(0.32, 40, 24), vertNeon);
-    forme.scale.set(1.55, 1, 1);
-    ballon.add(forme);
-
-    const bande = new THREE.TorusGeometry(0.245, 0.014, 8, 48);
-    const b1 = objet(bande, blanc, -0.33, 0, 0);
-    const b2 = objet(bande, blanc, 0.33, 0, 0);
-    b1.rotation.y = Math.PI / 2;
-    b2.rotation.y = Math.PI / 2;
-    ballon.add(b1, b2);
-
-    ballon.add(cube(0.38, 0.03, 0.03, blanc, 0, 0, 0.32));
-    for (const x of [-0.13, -0.045, 0.045, 0.13]) {
-      ballon.add(cube(0.025, 0.1, 0.03, blanc, x, 0, 0.32));
+    const L = 0.5;
+    const R = 0.3;
+    const rayon = (u) => R * Math.pow(Math.max(0, 1 - u * u), 0.8);
+    function profil(u0, u1, gonfle) {
+      const pts = [];
+      for (let i = 0; i <= 28; i++) {
+        const u = u0 + (u1 - u0) * (i / 28);
+        pts.push([rayon(u) * gonfle, u * L]);
+      }
+      return pts;
     }
 
-    g.add(ballon);
-    g.rotation.z = 0.45;
+    const cuir = matiere({ color: 0x12d474, emissive: 0x005a28, emissiveIntensity: 0.28, metalness: 0.05, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.5 });
+    const tourne = new THREE.Group();
+    tourne.add(objet(tour(profil(-1, 1, 1), 64), cuir));
+    tourne.add(objet(tour(profil(0.56, 0.68, 1.008), 64), blanc));
+    tourne.add(objet(tour(profil(-0.68, -0.56, 1.008), 64), blanc));
+
+    for (const a of [Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const pts = [];
+      for (let i = 0; i <= 30; i++) {
+        const u = -0.96 + 1.92 * (i / 30);
+        const r = rayon(u) * 1.004;
+        pts.push(new THREE.Vector3(Math.sin(a) * r, u * L, Math.cos(a) * r));
+      }
+      tourne.add(objet(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.004, 6, false), sombre));
+    }
+
+    const ptsLacet = [];
+    for (let i = 0; i <= 16; i++) {
+      const u = -0.3 + 0.6 * (i / 16);
+      ptsLacet.push(new THREE.Vector3(0, u * L, rayon(u) + 0.008));
+    }
+    tourne.add(objet(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsLacet), 32, 0.011, 8, false), blanc));
+    for (let k = 0; k < 8; k++) {
+      const u = -0.26 + (0.52 * k) / 7;
+      const z = rayon(u) + 0.012;
+      const lacet = baguette(new THREE.Vector3(-0.045, u * L, z - 0.006), new THREE.Vector3(0.045, u * L, z - 0.006), 0.01, blanc);
+      tourne.add(lacet);
+    }
+
+    const oriente = new THREE.Group();
+    oriente.rotation.z = Math.PI / 2 + 0.45;
+    oriente.add(tourne);
+    g.add(oriente);
 
     return {
       groupe: g,
       anim(t, survol) {
-        ballon.rotation.x = Math.sin(t * 0.9) * 0.6 + survol * t * 6;
+        tourne.rotation.y = Math.sin(t * 0.9) * 0.6 + survol * t * 6;
+        oriente.rotation.x = Math.sin(t * 0.7) * 0.12;
       }
     };
   };
@@ -517,36 +737,48 @@ function fabriquerIcones() {
   icones.enveloppe = function () {
     const g = new THREE.Group();
 
-    const dos = cube(1, 0.64, 0.03, sombre, 0, 0, -0.04);
+    const dos = objet(arrondi(1, 0.64, 0.04, 0.04), sombre, 0, 0, -0.045);
 
     const lettre = new THREE.Group();
-    lettre.add(cube(0.86, 0.56, 0.01, blanc));
-    for (let i = 0; i < 3; i++) {
-      lettre.add(cube(i == 2 ? 0.34 : 0.6, 0.025, 0.004, sombre, i == 2 ? -0.13 : 0, 0.17 - i * 0.07, 0.007));
+    lettre.add(objet(arrondi(0.86, 0.56, 0.012, 0.02, 0.004), blanc));
+    lettre.add(objet(arrondi(0.22, 0.03, 0.006, 0.01, 0.002), neon, -0.27, 0.2, 0.008));
+    for (let i = 0; i < 4; i++) {
+      const largeur = i == 3 ? 0.36 : 0.66;
+      lettre.add(objet(arrondi(largeur, 0.02, 0.005, 0.008, 0.002), sombre, -0.33 + largeur / 2, 0.11 - i * 0.065, 0.008));
     }
+    lettre.add(objet(new THREE.TorusGeometry(0.035, 0.007, 8, 32), neon, 0.3, -0.18, 0.008));
 
     const formePoche = new THREE.Shape();
-    formePoche.moveTo(-0.5, -0.32);
-    formePoche.lineTo(0.5, -0.32);
-    formePoche.lineTo(0.5, 0.32);
-    formePoche.lineTo(0, -0.02);
-    formePoche.lineTo(-0.5, 0.32);
+    formePoche.moveTo(-0.48, -0.3);
+    formePoche.lineTo(0.48, -0.3);
+    formePoche.lineTo(0.48, 0.28);
+    formePoche.lineTo(0.03, -0.01);
+    formePoche.quadraticCurveTo(0, -0.03, -0.03, -0.01);
+    formePoche.lineTo(-0.48, 0.28);
     formePoche.closePath();
-    const geoPoche = new THREE.ExtrudeGeometry(formePoche, { depth: 0.02, bevelEnabled: false });
-    const poche = objet(geoPoche, sombre, 0, 0, 0.015);
-    const bordPoche = new THREE.LineSegments(new THREE.EdgesGeometry(geoPoche), traitVert);
-    bordPoche.position.z = 0.015;
+    const poche = objet(extrusion(formePoche, 0.03, 0.01), sombre, 0, 0, 0.02);
+    const filA = baguette(new THREE.Vector3(-0.47, 0.27, 0.037), new THREE.Vector3(-0.02, -0.012, 0.037), 0.006, lueur);
+    const filB = baguette(new THREE.Vector3(0.47, 0.27, 0.037), new THREE.Vector3(0.02, -0.012, 0.037), 0.006, lueur);
 
     const triangle = new THREE.Shape();
-    triangle.moveTo(-0.5, 0);
-    triangle.lineTo(0.5, 0);
-    triangle.lineTo(0, -0.4);
+    triangle.moveTo(-0.49, 0);
+    triangle.lineTo(0.49, 0);
+    triangle.lineTo(0.05, -0.36);
+    triangle.quadraticCurveTo(0, -0.4, -0.05, -0.36);
     triangle.closePath();
+    const geoRabat = new THREE.ExtrudeGeometry(triangle, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 16 });
     const rabat = new THREE.Group();
-    rabat.position.set(0, 0.32, 0.04);
-    rabat.add(objet(new THREE.ExtrudeGeometry(triangle, { depth: 0.015, bevelEnabled: false }), vertNeon));
+    rabat.position.set(0, 0.31, 0.045);
+    rabat.add(objet(geoRabat, neon));
+    const sceau = new THREE.Group();
+    sceau.position.set(0, -0.32, 0.02);
+    const disque = objet(new THREE.CylinderGeometry(0.065, 0.07, 0.025, 40), chrome);
+    disque.rotation.x = Math.PI / 2;
+    const anneauSceau = objet(new THREE.TorusGeometry(0.045, 0.006, 8, 40), lueur, 0, 0, 0.014);
+    sceau.add(disque, anneauSceau, objet(new THREE.SphereGeometry(0.016, 12, 8), lueur, 0, 0, 0.014));
+    rabat.add(sceau);
 
-    g.add(dos, contour(dos), lettre, poche, bordPoche, rabat);
+    g.add(dos, lettre, poche, filA, filB, rabat);
 
     return {
       groupe: g,
@@ -555,75 +787,167 @@ function fabriquerIcones() {
         const sortie = Math.max(0, (survol - 0.45) / 0.55);
         rabat.rotation.x = ouverture * 2.8;
         lettre.position.y = sortie * 0.36;
+        anneauSceau.rotation.z = t * 2;
       }
     };
   };
 
   icones.puce = function () {
     const g = new THREE.Group();
-    const matCoeur = vertNeon.clone();
-    g.add(cube(0.66, 0.66, 0.1, sombre));
-    g.add(cube(0.34, 0.34, 0.06, matCoeur, 0, 0, 0.07));
 
-    const patteV = new THREE.BoxGeometry(0.06, 0.12, 0.04);
-    const patteH = new THREE.BoxGeometry(0.12, 0.06, 0.04);
-    for (const p of [-0.21, -0.07, 0.07, 0.21]) {
-      g.add(objet(patteV, vertNeon, p, 0.39, 0));
-      g.add(objet(patteV, vertNeon, p, -0.39, 0));
-      g.add(objet(patteH, vertNeon, 0.39, p, 0));
-      g.add(objet(patteH, vertNeon, -0.39, p, 0));
+    g.add(objet(arrondi(0.94, 0.94, 0.03, 0.07), sombre, 0, 0, -0.07));
+
+    const matCoeur = neon.clone();
+    const matPistes = new THREE.MeshBasicMaterial({ color: 0x19ff8c, transparent: true, opacity: 0.6, toneMapped: false });
+
+    g.add(objet(arrondi(0.56, 0.56, 0.08, 0.045), matiere({ color: 0x07140d, metalness: 0.3, roughness: 0.45, clearcoat: 0.8, envMapIntensity: 1 }), 0, 0, -0.005));
+    g.add(objet(arrondi(0.38, 0.38, 0.03, 0.035), chrome, 0, 0, 0.045));
+    g.add(objet(arrondi(0.2, 0.2, 0.024, 0.025), matCoeur, 0, 0, 0.065));
+    g.add(objet(new THREE.SphereGeometry(0.014, 12, 8), lueur, -0.22, 0.22, 0.04));
+
+    const geoPatte = arrondi(0.035, 0.1, 0.02, 0.008, 0.004);
+    const geoPied = arrondi(0.035, 0.05, 0.012, 0.006, 0.003);
+    const geoPlot = new THREE.CylinderGeometry(0.018, 0.018, 0.008, 16);
+    for (const p of [-0.2, -0.1, 0, 0.1, 0.2]) {
+      for (let cote = 0; cote < 4; cote++) {
+        const pivot = new THREE.Group();
+        pivot.rotation.z = (cote * Math.PI) / 2;
+        pivot.add(objet(geoPatte, chrome, p, 0.32, -0.02));
+        pivot.add(objet(geoPied, chrome, p, 0.37, -0.05));
+        pivot.add(baguette(new THREE.Vector3(p, 0.39, -0.052), new THREE.Vector3(p * 1.35, 0.44, -0.052), 0.005, matPistes));
+        const plot = objet(geoPlot, lueur, p * 1.35, 0.445, -0.052);
+        plot.rotation.x = Math.PI / 2;
+        pivot.add(plot);
+        g.add(pivot);
+      }
     }
 
     return {
       groupe: g,
       anim(t, survol) {
-        matCoeur.emissiveIntensity = 0.35 + (0.25 + survol * 0.6) * (0.5 + 0.5 * Math.sin(t * 4));
+        matCoeur.emissiveIntensity = 0.35 + (0.3 + survol * 0.7) * (0.5 + 0.5 * Math.sin(t * 4));
+        matPistes.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 4 - 1)) * (0.6 + survol * 0.4);
       }
     };
   };
 
   icones.cadenas = function () {
     const g = new THREE.Group();
-    g.add(cube(0.66, 0.5, 0.24, vertNeon, 0, -0.15, 0));
-    const anse = objet(new THREE.TorusGeometry(0.21, 0.055, 12, 32, Math.PI), blanc, 0, 0.1, 0);
-    const trou = objet(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), sombre, 0, -0.1, 0.125);
-    trou.rotation.x = Math.PI / 2;
-    g.add(anse, trou, cube(0.04, 0.12, 0.02, sombre, 0, -0.19, 0.125));
+
+    g.add(objet(arrondi(0.68, 0.52, 0.26, 0.1), neon, 0, -0.16, 0));
+    g.add(objet(arrondi(0.5, 0.36, 0.02, 0.07, 0.008), sombre, 0, -0.16, 0.13));
+
+    const serrure = new THREE.Shape();
+    serrure.absarc(0, 0.03, 0.04, -Math.PI * 0.3, Math.PI * 1.3, false);
+    serrure.lineTo(-0.028, -0.08);
+    serrure.lineTo(0.028, -0.08);
+    serrure.closePath();
+    const geoSerrure = new THREE.ExtrudeGeometry(serrure, { depth: 0.004, bevelEnabled: false, curveSegments: 24 });
+    g.add(objet(geoSerrure, lueur, 0, -0.15, 0.141));
+    g.add(objet(new THREE.TorusGeometry(0.09, 0.012, 12, 48), chrome, 0, -0.14, 0.142));
+
+    for (const x of [-0.24, 0.24]) {
+      g.add(objet(new THREE.SphereGeometry(0.016, 16, 12), chrome, x, -0.03, 0.142));
+      g.add(objet(new THREE.SphereGeometry(0.016, 16, 12), chrome, x, -0.29, 0.142));
+    }
+
+    const anse = new THREE.Group();
+    anse.position.set(0.2, 0.1, 0);
+    const arc = objet(new THREE.TorusGeometry(0.2, 0.048, 20, 48, Math.PI), chrome, -0.2, 0, 0);
+    const jambeDroite = objet(new THREE.CylinderGeometry(0.048, 0.048, 0.2, 24), chrome, 0, -0.1, 0);
+    const jambeGauche = objet(new THREE.CylinderGeometry(0.048, 0.048, 0.11, 24), chrome, -0.4, -0.055, 0);
+    anse.add(arc, jambeDroite, jambeGauche);
+    g.add(anse);
 
     return {
       groupe: g,
       anim(t, survol) {
-        anse.position.y = 0.1 + survol * 0.16;
-        anse.rotation.y = survol * 0.5;
+        anse.position.y = 0.1 + survol * 0.13;
+        anse.rotation.y = survol * 0.45;
       }
     };
   };
 
   icones.manette = function () {
     const g = new THREE.Group();
-    g.add(cube(0.62, 0.32, 0.18, vertNeon));
-    for (const x of [-0.32, 0.32]) {
-      const poignee = objet(new THREE.SphereGeometry(0.2, 24, 16), vertNeon, x, -0.05, 0);
-      poignee.scale.set(1, 1, 0.55);
-      g.add(poignee);
+
+    const s = new THREE.Shape();
+    s.moveTo(-0.22, 0.2);
+    s.lineTo(0.22, 0.2);
+    s.bezierCurveTo(0.42, 0.22, 0.5, 0.12, 0.52, -0.02);
+    s.bezierCurveTo(0.55, -0.2, 0.5, -0.31, 0.4, -0.31);
+    s.bezierCurveTo(0.3, -0.31, 0.25, -0.18, 0.17, -0.13);
+    s.lineTo(-0.17, -0.13);
+    s.bezierCurveTo(-0.25, -0.18, -0.3, -0.31, -0.4, -0.31);
+    s.bezierCurveTo(-0.5, -0.31, -0.55, -0.2, -0.52, -0.02);
+    s.bezierCurveTo(-0.5, 0.12, -0.42, 0.22, -0.22, 0.2);
+    g.add(objet(extrusion(s, 0.2, 0.06), neon));
+
+    for (const x of [-0.33, 0.33]) {
+      g.add(objet(arrondi(0.24, 0.07, 0.1, 0.035), sombre, x, 0.2, -0.02));
     }
-    g.add(cube(0.16, 0.05, 0.03, sombre, -0.3, 0, 0.125));
-    g.add(cube(0.05, 0.16, 0.03, sombre, -0.3, 0, 0.125));
+
+    const croix = new THREE.Shape();
+    const a = 0.026;
+    const l = 0.085;
+    croix.moveTo(-a, l);
+    croix.lineTo(a, l);
+    croix.lineTo(a, a);
+    croix.lineTo(l, a);
+    croix.lineTo(l, -a);
+    croix.lineTo(a, -a);
+    croix.lineTo(a, -l);
+    croix.lineTo(-a, -l);
+    croix.lineTo(-a, -a);
+    croix.lineTo(-l, -a);
+    croix.lineTo(-l, a);
+    croix.lineTo(-a, a);
+    croix.closePath();
+    g.add(objet(extrusion(croix, 0.035, 0.008), sombre, -0.31, 0.03, 0.11));
 
     const boutons = [];
-    const geoBouton = new THREE.SphereGeometry(0.035, 12, 10);
-    for (const [dx, dy] of [[0, 0.06], [0.06, 0], [0, -0.06], [-0.06, 0]]) {
-      const b = objet(geoBouton, blanc, 0.3 + dx, dy, 0.125);
+    const geoBouton = new THREE.SphereGeometry(0.034, 24, 16);
+    const positions = [[0, 0.068], [0.068, 0], [0, -0.068], [-0.068, 0]];
+    positions.forEach(([dx, dy], i) => {
+      const b = objet(geoBouton, i == 0 ? lueur : blanc, 0.31 + dx, 0.03 + dy, 0.1);
+      b.scale.z = 0.6;
       boutons.push(b);
       g.add(b);
+      const socleBouton = objet(new THREE.TorusGeometry(0.038, 0.006, 8, 32), sombre, 0.31 + dx, 0.03 + dy, 0.1);
+      g.add(socleBouton);
+    });
+
+    const sticks = [];
+    for (const x of [-0.14, 0.14]) {
+      const pied = new THREE.Group();
+      pied.position.set(x, -0.08, 0.1);
+      pied.add(objet(new THREE.TorusGeometry(0.055, 0.012, 12, 40), sombre));
+      const tige = new THREE.Group();
+      const manche = objet(new THREE.CylinderGeometry(0.02, 0.025, 0.05, 16), sombre, 0, 0, 0.025);
+      manche.rotation.x = Math.PI / 2;
+      const chapeau = objet(new THREE.CylinderGeometry(0.048, 0.044, 0.022, 32), chrome, 0, 0, 0.055);
+      chapeau.rotation.x = Math.PI / 2;
+      const creux = objet(new THREE.TorusGeometry(0.03, 0.004, 8, 32), lueur, 0, 0, 0.067);
+      tige.add(manche, chapeau, creux);
+      pied.add(tige);
+      sticks.push(tige);
+      g.add(pied);
+    }
+
+    g.add(objet(new THREE.SphereGeometry(0.026, 20, 14), lueur, 0, 0.1, 0.1));
+    for (const x of [-0.07, 0.07]) {
+      g.add(objet(arrondi(0.05, 0.022, 0.012, 0.011, 0.004), sombre, x, 0.03, 0.105));
     }
 
     return {
       groupe: g,
       anim(t, survol) {
         boutons.forEach((b, i) => {
-          b.scale.setScalar(1 + (0.15 + survol * 0.5) * Math.max(0, Math.sin(t * 5 - i * 1.3)));
+          const s = 1 + (0.12 + survol * 0.4) * Math.max(0, Math.sin(t * 5 - i * 1.3));
+          b.scale.set(s, s, 0.6 * s);
         });
+        sticks[0].rotation.set(Math.sin(t * 2.1) * 0.25 * (0.3 + survol), Math.cos(t * 1.7) * 0.25 * (0.3 + survol), 0);
+        sticks[1].rotation.set(Math.cos(t * 1.9) * 0.25 * (0.3 + survol), Math.sin(t * 2.3) * 0.25 * (0.3 + survol), 0);
       }
     };
   };
@@ -667,7 +991,7 @@ function lancerMenu() {
   lumiereSouris.position.set(0, 0, 3);
   scene.add(lumiereSouris);
 
-  const icones = fabriquerIcones();
+  const icones = fabriquerIcones(renderer);
 
   const LARGEUR = 2.4;
   const HAUTEUR = 1.7;
