@@ -1146,4 +1146,44 @@ function lancerVisionneuse() {
   }, true);
 }
 
+function signalerVisite() {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get("moi") == "1") {
+      localStorage.setItem("pasDeNotif", "1");
+      localStorage.setItem("skipgc", "t");
+    }
+    if (params.get("moi") == "0") {
+      localStorage.removeItem("pasDeNotif");
+      localStorage.removeItem("skipgc");
+    }
+    if (localStorage.getItem("pasDeNotif") == "1") return;
+    if (sessionStorage.getItem("visiteSignalee") == "1") return;
+    sessionStorage.setItem("visiteSignalee", "1");
+  } catch (e) {
+    return;
+  }
+  if (location.protocol == "file:") return;
+
+  let provenance = "accès direct";
+  try {
+    if (document.referrer) {
+      const hote = new URL(document.referrer).hostname;
+      if (hote != location.hostname) provenance = hote;
+    }
+  } catch (e) {}
+
+  const page = location.pathname.replace(/^\//, "") || "accueil";
+  const appareil = window.matchMedia("(pointer: coarse)").matches ? "téléphone / tablette" : "ordinateur";
+  const message = "Page : " + page + "\nDepuis : " + provenance + "\nAppareil : " + appareil + "\nLangue : " + (navigator.language || "?");
+
+  fetch("https://ntfy.sh/edgar-portfolio-ityoegtm84", {
+    method: "POST",
+    body: message,
+    headers: { "Title": "Quelqu'un visite ton portfolio", "Tags": "eyes" },
+    keepalive: true
+  }).catch(() => {});
+}
+signalerVisite();
+
 // GROGNON

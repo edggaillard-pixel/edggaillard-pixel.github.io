@@ -767,5 +767,6 @@ body.menu.intro-reglages .interrupteurs .inter { opacity: 0; transform: translat
 @media (prefers-reduced-motion: reduce) {
   body.menu #scene, body.menu .logo, body.menu #heure, body.menu .interrupteurs .inter { transition: none; }
 }
+.note-vie-privee { font-family: var(--mono); font-size: 12px; color: var(--gris); margin-top: 28px; }
 
 /* GROGNON */
