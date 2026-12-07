@@ -1,4 +1,5 @@
 const anglais = document.documentElement.lang == "en";
+const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const textes = anglais ? {
   precedent: "← previous",
@@ -114,6 +115,19 @@ function initMatrix() {
 }
 
 let dernierFrameMatrix = 0;
+const sourisPluie = { x: -999, y: -999, actif: false };
+
+if (document.getElementById("scene")) {
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType != "mouse") return;
+    sourisPluie.x = e.clientX;
+    sourisPluie.y = e.clientY;
+    sourisPluie.actif = true;
+  });
+  document.addEventListener("pointerleave", () => {
+    sourisPluie.actif = false;
+  });
+}
 
 function dessinerMatrix(temps) {
   requestAnimationFrame(dessinerMatrix);
@@ -126,24 +140,43 @@ function dessinerMatrix(temps) {
   ctx.font = taille + "px monospace";
   ctx.textBaseline = "top";
 
+  if (sourisPluie.actif) {
+    const halo = ctx.createRadialGradient(sourisPluie.x, sourisPluie.y, 0, sourisPluie.x, sourisPluie.y, 150);
+    halo.addColorStop(0, "rgba(25, 255, 140, 0.05)");
+    halo.addColorStop(1, "rgba(25, 255, 140, 0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(sourisPluie.x - 150, sourisPluie.y - 150, 300, 300);
+  }
+
   for (let i = 0; i < colonnes.length; i++) {
     const col = colonnes[i];
-    if (Math.random() > col.vitesse) continue;
-
     const x = i * taille;
+    const ecartX = sourisPluie.actif ? Math.abs(x + taille / 2 - sourisPluie.x) : 9999;
+    const proche = ecartX < 110;
+    if (!proche && Math.random() > col.vitesse) continue;
 
     if (col.y >= 0) {
+      const yTete = col.y * taille;
+      const ecart = Math.hypot(ecartX, yTete - sourisPluie.y);
+      const trou = sourisPluie.actif && ecart < 56;
       if (col.lettre > 0) {
         const avant = col.texte[col.lettre - 1];
         ctx.fillStyle = "black";
         ctx.fillRect(x, (col.y - 1) * taille, taille, taille);
-        ctx.fillStyle = "#12e07a";
-        ctx.fillText(avant, x, (col.y - 1) * taille);
+        if (!trou) {
+          ctx.fillStyle = proche ? "#5dffae" : "#12e07a";
+          ctx.fillText(avant, x, (col.y - 1) * taille);
+        }
       }
       const lettre = col.texte[col.lettre];
-      if (lettre && lettre != " ") {
-        ctx.fillStyle = "#d6ffe6";
-        ctx.fillText(lettre, x, col.y * taille);
+      if (lettre && lettre != " " && !trou) {
+        ctx.fillStyle = proche ? "#ffffff" : "#d6ffe6";
+        if (proche) {
+          ctx.shadowColor = "#19ff8c";
+          ctx.shadowBlur = 10;
+        }
+        ctx.fillText(lettre, x, yTete);
+        ctx.shadowBlur = 0;
       }
       col.lettre++;
     }
@@ -211,6 +244,11 @@ function lancerSousPage() {
     });
   }
 
+  dechiffrerTitre();
+  if (num != -1) iconeEnTete(rubriques[num].icone);
+  ajouterPied();
+  revelerAuDefilement();
+
   document.querySelectorAll(".video[data-youtube]").forEach(lancerVideo);
   document.querySelectorAll(".diaporama").forEach(lancerDiaporama);
   lancerVisionneuse();
@@ -233,42 +271,150 @@ function lancerSousPage() {
   });
 }
 
-function lancerMenu() {
-
-  function majHeure() {
-    const d = new Date();
-    document.getElementById("heure").textContent =
-      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+function dechiffrerTitre() {
+  const titre = document.querySelector(".tete h1");
+  if (!titre || mouvementReduit) return;
+  const signes = "01<>/{}[]=;#$*+_-";
+  const noeuds = [];
+  const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
+  while (marcheur.nextNode()) {
+    noeuds.push({ noeud: marcheur.currentNode, texte: marcheur.currentNode.textContent });
   }
-  majHeure();
-  setInterval(majHeure, 10000);
+  let rang = 0;
+  noeuds.forEach((n) => {
+    n.depart = rang;
+    rang += n.texte.length;
+  });
+  const debut = performance.now();
+  const duree = 500 + rang * 38;
 
-  const canvasScene = document.getElementById("scene");
-  const renderer = new THREE.WebGLRenderer({ canvas: canvasScene, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  function etape(maintenant) {
+    const avance = (maintenant - debut) / duree;
+    noeuds.forEach((n) => {
+      let sortie = "";
+      for (let i = 0; i < n.texte.length; i++) {
+        const c = n.texte[i];
+        const seuil = (n.depart + i) / rang;
+        if (c == " " || avance >= seuil * 0.85 + 0.15) sortie += c;
+        else sortie += signes[Math.floor(Math.random() * signes.length)];
+      }
+      n.noeud.textContent = sortie;
+    });
+    if (avance < 1) requestAnimationFrame(etape);
+    else noeuds.forEach((n) => { n.noeud.textContent = n.texte; });
+  }
+  requestAnimationFrame(etape);
+}
+
+function iconeEnTete(nom) {
+  const tete = document.querySelector(".tete");
+  if (!tete || !window.THREE || tete.classList.contains("avec-photo")) return;
+  const icones = fabriquerIcones();
+  if (!icones[nom]) return;
+
+  const toile = document.createElement("canvas");
+  toile.className = "icone-tete";
+  toile.setAttribute("aria-hidden", "true");
+  tete.classList.add("avec-icone");
+  tete.appendChild(toile);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
-  const positionDepart = new THREE.Vector3(0, 0, 14);
-  const cible = new THREE.Vector3(0, 0, 0);
-  camera.position.copy(positionDepart);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  camera.position.set(0, 0.15, 3.4);
+  scene.add(new THREE.AmbientLight(0x9affc8, 0.5));
+  const l1 = new THREE.DirectionalLight(0xffffff, 0.95);
+  l1.position.set(3, 5, 6);
+  scene.add(l1);
+  const l2 = new THREE.DirectionalLight(0x19ff8c, 0.6);
+  l2.position.set(-4, -3, 3);
+  scene.add(l2);
 
-  scene.add(new THREE.AmbientLight(0x9affc8, 0.45));
+  const icone = icones[nom]();
+  const support = new THREE.Group();
+  support.add(icone.groupe);
+  scene.add(support);
 
-  const lumiere1 = new THREE.DirectionalLight(0xffffff, 0.9);
-  lumiere1.position.set(4, 6, 10);
-  scene.add(lumiere1);
+  const boite = new THREE.Box3().setFromObject(icone.groupe);
+  const centre = boite.getCenter(new THREE.Vector3());
+  const dim = boite.getSize(new THREE.Vector3());
+  icone.groupe.position.sub(centre);
+  support.scale.setScalar(1.25 / Math.max(dim.x, dim.y, dim.z, 0.001));
 
-  const lumiere2 = new THREE.DirectionalLight(0x19ff8c, 0.5);
-  lumiere2.position.set(-6, -4, 4);
-  scene.add(lumiere2);
+  let visible = true;
+  new IntersectionObserver((entrees) => {
+    visible = entrees[0].isIntersecting;
+  }).observe(toile);
 
-  const lumiereSouris = new THREE.PointLight(0x33ff99, 0, 9, 2);
-  lumiereSouris.position.set(0, 0, 3);
-  scene.add(lumiereSouris);
+  function taille() {
+    const cote = toile.clientWidth;
+    if (cote) renderer.setSize(cote, cote, false);
+  }
+  taille();
+  window.addEventListener("resize", taille);
 
+  const horloge = new THREE.Clock();
+  let apparition = 0;
+  function boucle() {
+    requestAnimationFrame(boucle);
+    if (!visible) return;
+    const dt = Math.min(horloge.getDelta(), 0.05);
+    const t = horloge.elapsedTime;
+    apparition = Math.min(1, apparition + dt * 1.6);
+    const a = 1 - Math.pow(1 - apparition, 3);
+    support.rotation.y = mouvementReduit ? 0.5 : t * 0.7 + (1 - a) * 2.5;
+    support.rotation.x = Math.sin(t * 0.8) * 0.12;
+    support.position.y = Math.sin(t * 1.3) * 0.05;
+    support.scale.setScalar((1.25 / Math.max(dim.x, dim.y, dim.z, 0.001)) * a);
+    icone.anim(t, 0.35 + 0.35 * Math.sin(t * 1.2));
+    renderer.render(scene, camera);
+  }
+  boucle();
+}
+
+function ajouterPied() {
+  const page = document.querySelector("main.page");
+  if (!page || document.querySelector(".pied")) return;
+  const script = document.querySelector('script[src*="main.js"]');
+  const base = script ? script.src : location.href;
+  const cv = new URL(anglais ? "cv/CV_GAILLARD_Edgar_EN.pdf" : "cv/CV_GAILLARD_Edgar_FR.pdf", base).href;
+  const pied = document.createElement("footer");
+  pied.className = "pied";
+  pied.innerHTML =
+    '<div class="pied-liens">' +
+    '<a href="https://github.com/edggaillard-pixel" target="_blank" rel="noopener">GitHub ↗</a>' +
+    '<a href="https://www.linkedin.com/in/edgar-gaillard/" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+    '<a href="' + cv + '" download>' + (anglais ? "Resume ↓" : "CV ↓") + '</a>' +
+    '<a href="mailto:edg.gaillard@gmail.com">edg.gaillard@gmail.com</a>' +
+    '</div>' +
+    '<p>© 2026 Edgar Gaillard · ' + (anglais ? "computer science student, looking for an internship" : "étudiant en BUT Informatique, en recherche de stage") + '</p>';
+  page.appendChild(pied);
+}
+
+function revelerAuDefilement() {
+  if (mouvementReduit || !("IntersectionObserver" in window)) return;
+  const elements = document.querySelectorAll(".page .carte, .page .section > h2, .page .frise li");
+  const observateur = new IntersectionObserver((entrees) => {
+    entrees.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("vu");
+      observateur.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  elements.forEach((el) => {
+    const freres = el.parentElement ? Array.from(el.parentElement.children).filter((x) => x.matches(".carte")) : [];
+    const rang = freres.indexOf(el);
+    if (rang > 0) el.style.transitionDelay = (rang % 2) * 90 + "ms";
+    el.classList.add("a-reveler");
+    observateur.observe(el);
+  });
+}
+
+function fabriquerIcones() {
   const vertNeon = new THREE.MeshStandardMaterial({ color: 0x19ff8c, emissive: 0x00d45e, emissiveIntensity: 0.45, metalness: 0.45, roughness: 0.3 });
   const blanc = new THREE.MeshStandardMaterial({ color: 0xeafff2, emissive: 0xaaffcc, emissiveIntensity: 0.25, roughness: 0.35 });
   const sombre = new THREE.MeshStandardMaterial({ color: 0x0c2418, metalness: 0.7, roughness: 0.35 });
@@ -508,6 +654,47 @@ function lancerMenu() {
       }
     };
   };
+
+  return icones;
+}
+
+function lancerMenu() {
+
+  function majHeure() {
+    const d = new Date();
+    document.getElementById("heure").textContent =
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  majHeure();
+  setInterval(majHeure, 10000);
+
+  const canvasScene = document.getElementById("scene");
+  const renderer = new THREE.WebGLRenderer({ canvas: canvasScene, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+  const positionDepart = new THREE.Vector3(0, 0, 14);
+  const cible = new THREE.Vector3(0, 0, 0);
+  camera.position.copy(positionDepart);
+
+  scene.add(new THREE.AmbientLight(0x9affc8, 0.45));
+
+  const lumiere1 = new THREE.DirectionalLight(0xffffff, 0.9);
+  lumiere1.position.set(4, 6, 10);
+  scene.add(lumiere1);
+
+  const lumiere2 = new THREE.DirectionalLight(0x19ff8c, 0.5);
+  lumiere2.position.set(-6, -4, 4);
+  scene.add(lumiere2);
+
+  const lumiereSouris = new THREE.PointLight(0x33ff99, 0, 9, 2);
+  lumiereSouris.position.set(0, 0, 3);
+  scene.add(lumiereSouris);
+
+  const icones = fabriquerIcones();
 
   const LARGEUR = 2.4;
   const HAUTEUR = 1.7;
@@ -922,7 +1109,30 @@ function lancerMenu() {
       b.icone.anim(t, b.survol);
     }
 
+    if (nomsTactiles.length) placerNoms();
     renderer.render(scene, camera);
+  }
+
+  const nomsTactiles = [];
+  if (window.matchMedia("(hover: none)").matches) {
+    briques.forEach((b) => {
+      const nom = document.createElement("div");
+      nom.className = "nom-brique";
+      nom.textContent = b.rubrique.titre;
+      document.body.appendChild(nom);
+      nomsTactiles.push(nom);
+    });
+  }
+  const pointNom = new THREE.Vector3();
+  function placerNoms() {
+    briques.forEach((b, i) => {
+      b.groupe.getWorldPosition(pointNom);
+      pointNom.y -= (HAUTEUR / 2 + 0.08) * b.groupe.scale.y;
+      pointNom.project(camera);
+      const nom = nomsTactiles[i];
+      nom.style.transform = "translate(" + (((pointNom.x + 1) / 2) * innerWidth) + "px," + (((1 - pointNom.y) / 2) * innerHeight) + "px) translateX(-50%)";
+      nom.style.opacity = (etat == "grille" ? 1 : 0) * b.apparition * (1 - b.recul);
+    });
   }
 
   window.addEventListener("resize", redimensionner);
