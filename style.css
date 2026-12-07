@@ -759,4 +759,13 @@ body.sans-defilement { overflow: hidden; }
 body.menu .barre { align-items: flex-start; }
 body.menu #heure { line-height: 1; margin-top: -2px; }
 
+body.menu #scene, body.menu .logo, body.menu #heure { transition: opacity 0.7s ease; }
+body.menu.intro #scene, body.menu.intro .logo, body.menu.intro #heure { opacity: 0; }
+body.menu .interrupteurs .inter { transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+body.menu .interrupteurs .inter + .inter { transition-delay: 0.2s; }
+body.menu.intro-reglages .interrupteurs .inter { opacity: 0; transform: translateX(-14px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.menu #scene, body.menu .logo, body.menu #heure, body.menu .interrupteurs .inter { transition: none; }
+}
+
 /* GROGNON */

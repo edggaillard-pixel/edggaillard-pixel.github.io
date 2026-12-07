@@ -725,7 +725,7 @@ function lancerMenu() {
     });
   }
 
-  function introGrille() {
+  function introGrille(fin) {
     briques.forEach((b, i) => {
       b.apparition = 0;
       b.retard = 0.15 + i * 0.07;
@@ -736,6 +736,7 @@ function lancerMenu() {
     etat = "retour";
     deplacerCamera(positionDepart, cible.clone(), 1.4, () => {
       etat = "grille";
+      if (fin) setTimeout(fin, 250);
     });
   }
 
@@ -928,8 +929,28 @@ function lancerMenu() {
   redimensionner();
 
   const derniere = lireRubrique();
-  if (derniere) retourDepuis(derniere);
-  else introGrille();
+  if (derniere) {
+    document.body.classList.remove("intro", "intro-reglages");
+    retourDepuis(derniere);
+  } else {
+    lancerIntro();
+  }
+
+  function lancerIntro() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.body.classList.remove("intro", "intro-reglages");
+      introGrille();
+      return;
+    }
+    document.body.classList.add("intro", "intro-reglages");
+    setTimeout(() => {
+      document.body.classList.remove("intro");
+      introGrille(() => document.body.classList.remove("intro-reglages"));
+    }, 1600);
+    setTimeout(() => {
+      document.body.classList.remove("intro-reglages");
+    }, 4200);
+  }
 
   boucle();
 }
