@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mes projets - Edgar Gaillard</title>
-<meta name="description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver et SportLegacy.">
+<meta name="description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver et SportLegacy.">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/pages/projets.html">
 <link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/projets.html">
 <link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/projets.html">
 <meta property="og:site_name" content="Edgar Gaillard">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mes projets - Edgar Gaillard">
-<meta property="og:description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver et SportLegacy.">
+<meta property="og:description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver et SportLegacy.">
 <meta property="og:url" content="https://edggaillard-pixel.github.io/pages/projets.html">
 <meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -39,7 +39,7 @@
   <header class="tete">
     <div class="chemin">~/edgar/<b>projets</b></div>
     <h1>Mes <em>projets</em></h1>
-    <p class="intro">Des projets universitaires et personnels : un essayage de tatouages en 3D, une application sécurisée, un outil d'audit de sécurité, un logiciel de bureau, des sites web et un jeu multijoueur.</p>
+    <p class="intro">Des projets universitaires et personnels : un essayage de tatouages en 3D, une application sécurisée, un outil d'audit de sécurité, un logiciel de bureau, une araignée ASCII qui s'échappe de sa fenêtre, des sites web et un jeu multijoueur.</p>
   </header>
 
   <section class="section">
@@ -137,6 +137,32 @@
           <li>logique séparée de l'interface et testée avec pytest, exportable en .exe</li>
         </ul>
         <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/ordo" target="_blank" rel="noopener">Voir le code sur GitHub ↗</a></div>
+      </article>
+      <article class="carte projet large">
+        <div class="type">Projet personnel · application de bureau</div>
+        <h3>ARACHNÉ</h3>
+        <p class="meta">Python · Pygame · NumPy · API Win32 (ctypes) · PyInstaller</p>
+        <p>Une araignée en caractères ASCII qui vit dans une fenêtre de terminal. Si on l'énerve, elle perce la paroi,
+        s'échappe sur le vrai bureau Windows, tisse sa toile dans un coin de l'écran et emballe les icônes en cocons.
+        Il faut les lui reprendre avant que sa toile soit pleine.</p>
+        <div class="galerie">
+          <figure>
+            <a href="../images/arachne/arachne-evasion.jpg"><img src="../images/arachne/arachne-evasion.jpg" alt="L'araignée ASCII, rouge de colère, perce la paroi de sa fenêtre de terminal" loading="lazy"></a>
+            <figcaption>Énervée, elle perce la paroi de sa fenêtre</figcaption>
+          </figure>
+          <figure>
+            <a href="../images/arachne/arachne-toile.jpg"><img src="../images/arachne/arachne-toile.jpg" alt="Toile d'araignée en ASCII dans le coin de l'écran, avec des icônes du bureau emballées en cocons" loading="lazy"></a>
+            <figcaption>Sa toile, avec de vraies icônes du bureau emballées</figcaption>
+          </figure>
+        </div>
+        <ul class="liste">
+          <li>rendu ASCII en pseudo-3D calculé avec NumPy, marche procédurale à huit pattes en cinématique inverse</li>
+          <li>fenêtre transparente au-dessus du bureau, que les clics traversent sauf sur l'araignée</li>
+          <li>vraies icônes du bureau déplacées via l'API Windows, positions sauvegardées puis restaurées : aucun fichier n'est touché</li>
+          <li>jeu complet : jauge de colère, cocons à libérer, bébés araignées, boss au niveau 5, record enregistré</li>
+          <li>icône dans la zone de notification, démarrage avec Windows et exécutable autonome</li>
+        </ul>
+        <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/arachne" target="_blank" rel="noopener">Voir le code sur GitHub ↗</a></div>
       </article>
     </div>
   </section>

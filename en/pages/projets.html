@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My projects - Edgar Gaillard</title>
-<meta name="description" content="Edgar Gaillard's projects: CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver and SportLegacy.">
+<meta name="description" content="Edgar Gaillard's projects: CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver and SportLegacy.">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/en/pages/projets.html">
 <link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/projets.html">
 <link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/projets.html">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Edgar Gaillard">
 <meta property="og:type" content="website">
 <meta property="og:title" content="My projects - Edgar Gaillard">
-<meta property="og:description" content="Edgar Gaillard's projects: CalqueLa, Secure Notes, websec-scanner, Ordo, EVA 1v1, MousseOver and SportLegacy.">
+<meta property="og:description" content="Edgar Gaillard's projects: CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver and SportLegacy.">
 <meta property="og:url" content="https://edggaillard-pixel.github.io/en/pages/projets.html">
 <meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -40,7 +40,7 @@
   <header class="tete">
     <div class="chemin">~/edgar/<b>projects</b></div>
     <h1>My <em>projects</em></h1>
-    <p class="intro">University and personal projects: 3D tattoo try-on, a secure application, a security audit tool, a desktop app, websites and a multiplayer game.</p>
+    <p class="intro">University and personal projects: 3D tattoo try-on, a secure application, a security audit tool, a desktop app, an ASCII spider that escapes its window, websites and a multiplayer game.</p>
   </header>
 
   <section class="section">
@@ -134,6 +134,32 @@
           <li>logic separated from the interface and tested with pytest, exportable as an .exe</li>
         </ul>
         <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/ordo" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
+      </article>
+      <article class="carte projet large">
+        <div class="type">Personal project · desktop application</div>
+        <h3>ARACHNÉ</h3>
+        <p class="meta">Python · Pygame · NumPy · Win32 API (ctypes) · PyInstaller</p>
+        <p>A spider made of ASCII characters that lives in a terminal window. Make it angry and it breaks through the wall,
+        escapes onto the real Windows desktop, spins its web in a corner of the screen and wraps your icons into cocoons.
+        You have to take them back before the web is full.</p>
+        <div class="galerie">
+          <figure>
+            <a href="../../images/arachne/arachne-evasion.jpg"><img src="../../images/arachne/arachne-evasion.jpg" alt="The ASCII spider, red with anger, breaking through the wall of its terminal window" loading="lazy"></a>
+            <figcaption>Angry, it breaks through the wall of its window</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/arachne/arachne-toile.jpg"><img src="../../images/arachne/arachne-toile.jpg" alt="ASCII spider web in the corner of the screen, with desktop icons wrapped in cocoons" loading="lazy"></a>
+            <figcaption>Its web, with real desktop icons wrapped up</figcaption>
+          </figure>
+        </div>
+        <ul class="liste">
+          <li>pseudo-3D ASCII rendering computed with NumPy, procedural eight-legged walk using inverse kinematics</li>
+          <li>transparent window over the desktop that lets clicks through, except on the spider</li>
+          <li>real desktop icons moved through the Windows API, positions saved and restored: no file is ever touched</li>
+          <li>full game: anger gauge, cocoons to free, baby spiders, a boss at level 5, saved high score</li>
+          <li>system tray icon, start with Windows and a standalone executable</li>
+        </ul>
+        <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/arachne" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
       </article>
     </div>
   </section>
