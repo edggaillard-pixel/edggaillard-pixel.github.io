@@ -834,4 +834,9 @@ body.menu.intro-reglages .interrupteurs .inter { opacity: 0; transform: translat
 .nom-brique small { display: none; }
 body.intro .nom-brique { visibility: hidden; }
 
+.galerie.une { grid-template-columns: 1fr; }
+.derive { font-family: var(--mono); font-size: 13px; color: var(--gris); margin: -4px 0 12px; }
+.derive a { color: var(--vert); }
+#arachne, #arachne-guard { scroll-margin-top: 90px; }
+
 /* GROGNON */

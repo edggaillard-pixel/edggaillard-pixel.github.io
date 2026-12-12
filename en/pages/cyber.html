@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cybersecurity - Edgar Gaillard</title>
-<meta name="description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, Secure Notes and websec-scanner.">
+<meta name="description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, ARACHNÉ-GUARD, Secure Notes and websec-scanner.">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/en/pages/cyber.html">
 <link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/cyber.html">
 <link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/cyber.html">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Edgar Gaillard">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cybersecurity - Edgar Gaillard">
-<meta property="og:description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, Secure Notes and websec-scanner.">
+<meta property="og:description" content="Edgar Gaillard and cybersecurity: TryHackMe, OWASP Top 10, ARACHNÉ-GUARD, Secure Notes and websec-scanner.">
 <meta property="og:url" content="https://edggaillard-pixel.github.io/en/pages/cyber.html">
 <meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../../style.css?v=20261207e">
+<link rel="stylesheet" href="../../style.css?v=20261212a">
 </head>
 <body class="sous-page" data-rubrique="cyber">
 
@@ -79,6 +79,47 @@
   <section class="section">
     <h2>Put into practice</h2>
     <div class="grille-2">
+      <article class="carte projet large" id="arachne-guard">
+        <div class="type">Personal project · defensive security</div>
+        <h3>ARACHNÉ-GUARD, a cybersecurity guardian for Windows</h3>
+        <p class="derive">Spin-off of <a href="projets.html#arachne">ARACHNÉ</a></p>
+        <p>The ASCII spider from ARACHNÉ turned into a defensive security companion. It lives on the desktop and only comes
+        to the foreground for an alert.</p>
+        <div class="galerie une">
+          <figure>
+            <a href="../../images/arachne-guard/guardienne-cocon.jpg"><img src="../../images/arachne-guard/guardienne-cocon.jpg" alt="A fake Ameli website open in the browser, wrapped in the ASCII spider's web with an alert explaining why it is suspicious" loading="lazy"></a>
+            <figcaption>A fake Ameli website wrapped in its web before anything is typed</figcaption>
+          </figure>
+        </div>
+        <ul class="liste">
+          <li><strong>Suspicious tabs</strong>: it reads the browser's address. Fake brand website, deliberate typo, disguised
+          letters or a site listed by OpenPhish / URLhaus: it jumps onto the window and wraps the page in its web before
+          anything is typed.</li>
+          <li><strong>PC health check</strong>: antivirus, firewall, updates, disk encryption, user account control, with
+          the setting to fix.</li>
+          <li><strong>Anti-phishing</strong>: analysis of a copied text message or email (urgency, request for card details,
+          disguised links) and a risk score.</li>
+          <li><strong>Passwords</strong>: strength and presence in known breaches via Have I Been Pwned, using
+          k-anonymity.</li>
+          <li><strong>Continuous monitoring</strong>: new startup program, program opened to the network, disguised download
+          (invoice.pdf.exe).</li>
+        </ul>
+        <div class="galerie">
+          <figure>
+            <a href="../../images/arachne-guard/guardienne-phishing.jpg"><img src="../../images/arachne-guard/guardienne-phishing.jpg" alt="Analysis of a fake French health insurance text message: verdict probable scam with a risk of 100 out of 100 and the warning signs found" loading="lazy"></a>
+            <figcaption>A fake Ameli text message spotted, with its risk score</figcaption>
+          </figure>
+          <figure>
+            <a href="../../images/arachne-guard/guardienne-bilan.jpg"><img src="../../images/arachne-guard/guardienne-bilan.jpg" alt="PC health check: antivirus, firewall, updates, disk encryption and user account control checked" loading="lazy"></a>
+            <figcaption>The PC health check, item by item</figcaption>
+          </figure>
+        </div>
+        <p>Its 8 eyes change color with the situation: blue for calm, orange for vigilance, red for alert, green for secure.</p>
+        <p><strong>Ethics</strong>: 100% defensive and local. No AI, no personal data sent. It explains and advises, and
+        deletes nothing without a click.</p>
+        <div class="tags"><span>Python</span><span>Win32 API (ctypes)</span><span>UI Automation</span><span>PowerShell</span><span>URL analysis</span><span>k-anonymity</span><span>Security by design</span><span>pygame</span><span>numpy</span></div>
+        <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/arachne-guard" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
+      </article>
       <div class="carte projet">
         <div class="type">Defense · secure development</div>
         <h3>Secure Notes</h3>
@@ -129,7 +170,7 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../../main.js?v=20261207e"></script>
+<script src="../../main.js?v=20261212a"></script>
 <script data-goatcounter="https://edggaillard.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
