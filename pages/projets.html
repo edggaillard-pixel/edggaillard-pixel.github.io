@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mes projets - Edgar Gaillard</title>
-<meta name="description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver et SportLegacy.">
+<meta name="description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, ARACHNÉ-GUARD, EVA 1v1, MousseOver et SportLegacy.">
 <link rel="canonical" href="https://edggaillard-pixel.github.io/pages/projets.html">
 <link rel="alternate" hreflang="fr" href="https://edggaillard-pixel.github.io/pages/projets.html">
 <link rel="alternate" hreflang="en" href="https://edggaillard-pixel.github.io/en/pages/projets.html">
 <meta property="og:site_name" content="Edgar Gaillard">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mes projets - Edgar Gaillard">
-<meta property="og:description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, EVA 1v1, MousseOver et SportLegacy.">
+<meta property="og:description" content="Les projets d'Edgar Gaillard : CalqueLa, Secure Notes, websec-scanner, Ordo, ARACHNÉ, ARACHNÉ-GUARD, EVA 1v1, MousseOver et SportLegacy.">
 <meta property="og:url" content="https://edggaillard-pixel.github.io/pages/projets.html">
 <meta property="og:image" content="https://edggaillard-pixel.github.io/images/photo.jpg">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -39,7 +39,7 @@
   <header class="tete">
     <div class="chemin">~/edgar/<b>projets</b></div>
     <h1>Mes <em>projets</em></h1>
-    <p class="intro">Des projets universitaires et personnels : un essayage de tatouages en 3D, une application sécurisée, un outil d'audit de sécurité, un logiciel de bureau, une araignée ASCII qui s'échappe de sa fenêtre, des sites web et un jeu multijoueur.</p>
+    <p class="intro">Des projets universitaires et personnels : un essayage de tatouages en 3D, une application sécurisée, un outil d'audit de sécurité, un logiciel de bureau, une araignée ASCII qui s'échappe de sa fenêtre et sa version gardienne de cybersécurité, des sites web et un jeu multijoueur.</p>
   </header>
 
   <section class="section">
@@ -163,6 +163,30 @@
           <li>icône dans la zone de notification, démarrage avec Windows et exécutable autonome</li>
         </ul>
         <div class="liens"><a class="bouton plein" href="https://github.com/edggaillard-pixel/arachne" target="_blank" rel="noopener">Voir le code sur GitHub ↗</a></div>
+      </article>
+      <article class="carte projet large" id="arachne-guard">
+        <div class="type">Projet personnel · sécurité défensive</div>
+        <h3>ARACHNÉ-GUARD</h3>
+        <p class="derive">Projet dérivé d'<a href="#arachne">ARACHNÉ</a></p>
+        <p class="meta">Python · API Win32 (ctypes) · UI Automation · PowerShell · pygame · numpy</p>
+        <p>L'araignée d'ARACHNÉ reconvertie en gardienne de cybersécurité pour Windows. Elle vit sur le bureau et ne passe
+        au premier plan que pour une alerte : faux site ouvert dans le navigateur, SMS d'hameçonnage, mot de passe déjà
+        présent dans une fuite ou programme suspect au démarrage.</p>
+        <div class="galerie une">
+          <figure>
+            <a href="../images/arachne-guard/guardienne-cocon.jpg"><img src="../images/arachne-guard/guardienne-cocon.jpg" alt="Un faux site Ameli ouvert dans le navigateur, emballé dans la toile de l'araignée ASCII avec une alerte qui explique pourquoi il est suspect" loading="lazy"></a>
+            <figcaption>Un faux site Ameli emballé dans sa toile avant toute saisie</figcaption>
+          </figure>
+        </div>
+        <ul class="liste">
+          <li>repère les faux sites (imitation de marque, lettres déguisées, listes OpenPhish et URLhaus)</li>
+          <li>bilan de santé du PC, analyse de messages suspects et vérification des mots de passe en k-anonymat</li>
+          <li>100 % défensif et local : aucune IA, aucune donnée personnelle envoyée, rien supprimé sans un clic</li>
+        </ul>
+        <div class="liens">
+          <a class="bouton plein" href="https://github.com/edggaillard-pixel/arachne-guard" target="_blank" rel="noopener">Voir le code sur GitHub ↗</a>
+          <a class="bouton" href="cyber.html#arachne-guard">Tout le détail en cybersécurité →</a>
+        </div>
       </article>
     </div>
   </section>
